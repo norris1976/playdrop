@@ -1,0 +1,232 @@
+/**
+ * PLAYDROP game registry.
+ *
+ * Adding next Friday's drop is one new object in `games`. Routes, the
+ * archive, sitemap, and JSON-LD all read from here.
+ *
+ * `playable` is per game. The launch three stay true forever.
+ * After a normal week, set that game's status to "archived-locked" and
+ * `playable` to false.
+ *
+ * Flip `ALL_GAMES_FREE` to open every registered game in one line.
+ */
+export const ALL_GAMES_FREE = false;
+
+export type GameStatus = "featured" | "launch-unlocked" | "archived-locked";
+
+export type GameCardData = {
+  slug: string;
+  title: string;
+  tagline: string;
+  weekNumber: number;
+  releaseDate: string;
+  genre: string;
+  accentColor: string;
+  status: GameStatus;
+  playable: boolean;
+};
+
+export type GameEntry = GameCardData & {
+  seoTitle: string;
+  seoDescription: string;
+  howToPlay: string[];
+  dailyRules: string[];
+  controls: { label: string; detail: string }[];
+  faq: { question: string; answer: string }[];
+};
+
+export const games: GameEntry[] = [
+  {
+    slug: "skim",
+    title: "SKIM",
+    tagline: "Pull back, let go, and count the plips across a dawn lake.",
+    weekNumber: 1,
+    releaseDate: "2026-12-18",
+    genre: "Stone skipping",
+    accentColor: "#1F6F78",
+    status: "featured",
+    playable: true,
+    seoTitle: "SKIM — Daily stone-skipping browser game",
+    seoDescription:
+      "Skip stones across a dawn lake in SKIM, a free daily browser game from PLAYDROP. Three throws, a UTC-seeded pond, and a postcard to share. No signup.",
+    howToPlay: [
+      "Press on the stone and drag backward, like a slingshot. A dotted arc previews the throw: mustard means it will skip, coral means it will plunk.",
+      "Release to throw. Shallow, quick stones skip — plip, plip, plip. Steep stones sink on the first touch.",
+      "The daily pond gives you three stones. Skipping beside a buoy, a duck, or a lily pad adds a bonus.",
+      "Practice mode is an unlimited pond. It never overwrites your daily score.",
+    ],
+    dailyRules: [
+      "The pond layout is seeded from the UTC date, so every player skips the same water until 00:00 UTC.",
+      "A daily run is three stones. Your score is the sum of the three throws.",
+      "More skips are worth more than raw distance. A long single plunk scores less than a short run of plips.",
+      "You can replay the same daily pond. This device remembers your best finished run.",
+      "Bonuses count when a skip lands beside a buoy, duck, or lily pad.",
+    ],
+    controls: [
+      { label: "Drag and release", detail: "Aim with a slingshot pull, then let go to throw." },
+      { label: "Arrow keys", detail: "Tilt the aim and set power. The dotted arc updates live." },
+      { label: "Space", detail: "Throw the stone you aimed with the keyboard." },
+      { label: "Touch", detail: "The lake is the slingshot. Pull back anywhere and release." },
+    ],
+    faq: [
+      {
+        question: "Is SKIM free to play?",
+        answer:
+          "Yes. SKIM is free in the browser with no download and no account. It is the Game of the Week and part of the PLAYDROP Launch Collection, so it stays unlocked.",
+      },
+      {
+        question: "How does the daily pond work?",
+        answer:
+          "Each UTC day builds one pond from a fixed seed. Buoys, the duck, and the lily pads sit in the same places for everyone until the next UTC midnight. You get three stones per run and can retry the same pond.",
+      },
+      {
+        question: "What makes a stone skip?",
+        answer:
+          "A shallow, fast entry skips. The dotted preview turns mustard when the throw will skip and coral when it will plunk. Later skips get harder as the stone slows.",
+      },
+      {
+        question: "What is the postcard?",
+        answer:
+          "At the end of a run you can download a 1080×1350 PNG postcard with your rank and skip trail, and copy a spoiler-free emoji line to share.",
+      },
+    ],
+  },
+  {
+    slug: "one-cut",
+    title: "ONE CUT",
+    tagline: "One swipe. Split the daily shape into two equal halves.",
+    weekNumber: 2,
+    releaseDate: "2026-12-25",
+    genre: "Shape puzzle",
+    accentColor: "#D95D39",
+    status: "launch-unlocked",
+    playable: true,
+    seoTitle: "ONE CUT — Daily shape-splitting browser puzzle",
+    seoDescription:
+      "ONE CUT is a free daily browser puzzle: split each shape into equal halves with one swipe. Five shapes, a UTC seed, and a spoiler-free score out of 500.",
+    howToPlay: [
+      "Each puzzle is one filled shape. Drag a straight cut across it.",
+      "On release, the shape snaps into two pieces and drifts apart. The exact split appears, such as 49.8% / 50.2%.",
+      "Closer to 50/50 scores more, up to 100 points. A daily run is five shapes, scored out of 500.",
+      "Within half a percent is a RAZOR cut. Within two percent is CLEAN. A 99.0% or better split throws confetti.",
+    ],
+    dailyRules: [
+      "Five shapes are chosen from the UTC date. Everyone gets the same five silhouettes, in the same rotations, until the next UTC midnight.",
+      "You get one cut per shape. There is no second slice.",
+      "The score for a cut is 100 minus twice the distance from 50%. A perfect half is 100 points.",
+      "Labels: within 0.5% is RAZOR, within 2% is CLEAN, within 5% is CLOSE, within 10% is FAIR, otherwise ROUGH.",
+      "Practice deals new shapes and does not change the daily set. Replay the daily set as many times as you like.",
+    ],
+    controls: [
+      { label: "Drag", detail: "Draw a straight cut with a mouse or a finger." },
+      { label: "Release", detail: "The cut lands, the pieces separate, and the percentage is final." },
+      { label: "Next shape", detail: "Move on after you have seen the split. Daily runs have five shapes." },
+    ],
+    faq: [
+      {
+        question: "What is the goal of ONE CUT?",
+        answer:
+          "Split the shape into two pieces of equal area with a single straight cut. The ideal result is 50.0% and 50.0%. The closer you are, the higher the score, up to 100 points per shape and 500 for the daily five.",
+      },
+      {
+        question: "How is the percentage calculated?",
+        answer:
+          "The cut is an infinite straight line. Each side is clipped with the Sutherland–Hodgman algorithm and measured with the shoelace formula. The two areas are shown as percentages of the original shape.",
+      },
+      {
+        question: "What does RAZOR mean?",
+        answer:
+          "RAZOR means your cut landed within 0.5 percentage points of a perfect half. CLEAN is within 2 points. A split of 99.0% or better also bursts confetti.",
+      },
+      {
+        question: "Does ONE CUT cost anything?",
+        answer:
+          "No. It is free in the browser, with no signup. ONE CUT is a Launch Collection game, so it stays playable after its featured week.",
+      },
+    ],
+  },
+  {
+    slug: "night-signal",
+    title: "NIGHT SIGNAL",
+    tagline: "Rotate the beams. Light every boat. Miss every reef.",
+    weekNumber: 3,
+    releaseDate: "2027-01-01",
+    genre: "Beam puzzle",
+    accentColor: "#F6C667",
+    status: "launch-unlocked",
+    playable: true,
+    seoTitle: "NIGHT SIGNAL — Daily lighthouse beam puzzle",
+    seoDescription:
+      "Rotate lighthouse beams to light every boat and miss every reef in NIGHT SIGNAL, a free daily harbour puzzle. Three UTC-seeded boards. Lowest moves wins.",
+    howToPlay: [
+      "Each harbour is a chart of lighthouses, mirror buoys, boats, and reefs.",
+      "Tap a lighthouse or a mirror to rotate it. Beams update live.",
+      "Light every boat. If a beam touches a reef, the rock flashes and a foghorn sounds — that heading does not clear the harbour.",
+      "The daily night is three harbours: Calm Cove, Foggy Strait, and Storm Sound. Fewer moves against par is better.",
+    ],
+    dailyRules: [
+      "The three harbours are fixed charts. Their starting headings are scrambled from the UTC date, and par is the fewest clockwise turns from that start.",
+      "A lighthouse with a cross of headings turns 90°. A lamp that can face the diagonals turns 45°. A mirror buoy flips between two reflections.",
+      "Boats are lit when any beam passes through them. Reefs block the beam and fail the board until you turn away.",
+      "Reset restores the morning headings and clears that harbour's move count.",
+      "Practice generates a new harbour and only publishes it when a solver has proved it can be cleared.",
+    ],
+    controls: [
+      { label: "Tap or click", detail: "Rotate the lighthouse or mirror buoy under the pointer." },
+      { label: "Named buttons", detail: "The same rotations are available as buttons if you are not using the chart." },
+      { label: "Reset", detail: "Return the harbour to its starting headings and zero its moves." },
+    ],
+    faq: [
+      {
+        question: "How do you beat NIGHT SIGNAL?",
+        answer:
+          "Rotate lighthouses and mirrors until every boat is in a beam and no reef is. Mirrors bend a cardinal beam: a slash sends east light north, a backslash sends it south. Diagonal lamps fire along the chart's diagonals.",
+      },
+      {
+        question: "What is par?",
+        answer:
+          "Par is the minimum number of clockwise taps from the day's starting headings to a cleared harbour. Matching par earns three stars and the Harbour Master rank when the whole night is on par.",
+      },
+      {
+        question: "What happens if a beam hits a reef?",
+        answer:
+          "The reef flashes coral and a foghorn plays. Boats may still be lit, but the harbour is not clear until every reef is out of every beam.",
+      },
+      {
+        question: "Is the practice harbour always solvable?",
+        answer:
+          "Yes. Practice places boats on a beam path that already works, then scrambles the headings. A solver checks the chart before you see it.",
+      },
+    ],
+  },
+];
+
+export const lockedDropExample: GameCardData = {
+  slug: "future-drop",
+  title: "FUTURE DROP",
+  tagline: "After its week, a game stays listed and the canvas locks.",
+  weekNumber: 4,
+  releaseDate: "2027-01-08",
+  genre: "Archive",
+  accentColor: "#8C7A64",
+  status: "archived-locked",
+  playable: false,
+};
+
+export function isPlayable(game: { playable: boolean }): boolean {
+  return ALL_GAMES_FREE || game.playable;
+}
+
+export function getGame(slug: string): GameEntry | undefined {
+  return games.find((game) => game.slug === slug);
+}
+
+export function getFeaturedGame(): GameEntry {
+  return games.find((game) => game.status === "featured") ?? games[0];
+}
+
+export function statusLabel(status: GameStatus): string {
+  if (status === "featured") return "Game of the Week";
+  if (status === "launch-unlocked") return "Launch Unlocked";
+  return "Archived";
+}

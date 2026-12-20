@@ -1,0 +1,19 @@
+{
+  "name": "PLAYDROP",
+  "short_name": "PLAYDROP",
+  "description": "One new tiny browser game every week.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FBF8F3",
+  "theme_color": "#171A1D",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
