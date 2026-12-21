@@ -55,7 +55,7 @@ export function LockedGameCard({
       <div className="flex flex-1 flex-col gap-2 border-t-[6px] border-ink-soft p-4">
         {specimen ? <p className="kicker">After the week</p> : null}
         <h3 className="font-serif text-3xl leading-none">{game.title}</h3>
-        <p className="line-clamp-1 text-sm font-extrabold text-ink-soft">{game.tagline}</p>
+        <p className="line-clamp-2 text-sm font-extrabold text-ink-soft">{game.tagline}</p>
         <p className="mt-auto font-mono text-[0.68rem] font-bold">
           WEEK {String(game.weekNumber).padStart(2, "0")}
         </p>
@@ -80,7 +80,7 @@ export function GameCard({ game }: { game: GameCardData }) {
       <div className="relative min-h-0" style={{ background: art }}>
         <GameThumb slug={game.slug} />
         <span className={`sticker absolute left-3 top-3 ${sticker.className}`}>{sticker.label}</span>
-        <span className="absolute right-3 top-3 max-w-[46%]">
+        <span className="absolute bottom-3 left-3 max-w-[calc(100%-4.75rem)]">
           <PlayStateBadge slug={game.slug} />
         </span>
         <span className="play-puck play-puck-sm absolute bottom-3 right-3" aria-hidden="true">
@@ -93,7 +93,7 @@ export function GameCard({ game }: { game: GameCardData }) {
           <GenreIcon genre={game.genre} />
           {game.genre}
         </span>
-        <p className="line-clamp-1 text-sm font-extrabold text-ink-soft">{game.tagline}</p>
+        <p className="line-clamp-2 text-sm font-extrabold text-ink-soft">{game.tagline}</p>
         <p className="mt-auto flex items-center gap-2 font-mono text-[0.68rem] font-bold">
           WEEK {week}
           <span aria-hidden="true">·</span>

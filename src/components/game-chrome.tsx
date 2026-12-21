@@ -8,6 +8,31 @@ import { sfx } from "@/lib/audio";
 import { dailyIndex } from "@/lib/daily";
 import { SITE_URL } from "@/lib/site";
 
+function SoundIcon({ muted }: { muted: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" className="h-6 w-6" aria-hidden="true">
+      <path d="M4 9.2h3.1L12 4.8v14.4l-4.9-4.4H4z" fill="currentColor" />
+      {muted ? (
+        <path
+          d="M15.6 9.2 20.4 14.8M20.4 9.2 15.6 14.8"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      ) : (
+        <path
+          d="M15.2 8.6a4.6 4.6 0 0 1 0 6.8M17.6 6.2a8 8 0 0 1 0 11.6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+        />
+      )}
+    </svg>
+  );
+}
+
 export function GameChrome({ game }: { game: GameEntry }) {
   const [muted, setMuted] = useState(false);
   const [help, setHelp] = useState(false);
@@ -86,7 +111,7 @@ export function GameChrome({ game }: { game: GameEntry }) {
             setMuted(next);
           }}
         >
-          {muted ? "🔇" : "🔊"}
+          <SoundIcon muted={muted} />
         </button>
         <button type="button" className="icon-btn" aria-label={`How to play ${game.title}`} onClick={() => setHelp(true)}>
           ?

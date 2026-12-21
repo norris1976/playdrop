@@ -39,7 +39,7 @@ export function HeroStage({ game }: { game: GameEntry }) {
         >
           {game.title}
         </h1>
-        <p className="mt-2 line-clamp-1 max-w-xl text-sm font-extrabold text-ink-soft sm:text-base">{game.tagline}</p>
+        <p className="mt-2 max-w-xl text-sm font-extrabold text-ink-soft sm:text-base">{game.tagline}</p>
         <div className="mt-4 hidden lg:block">
           <PlayNow href={href} />
           <DailyCountdown />

@@ -68,6 +68,7 @@ body {
   scroll-margin-top: 76px;
 }
 
+@layer components {
 .wordmark {
   font-family: var(--font-display), "Lilita One", sans-serif;
   letter-spacing: 0.04em;
@@ -394,6 +395,7 @@ a.ink-card:active {
   color: var(--color-ink);
   border-color: var(--color-ink);
   box-shadow: 0 5px 0 var(--color-ink);
+}
 }
 
 .bulb {

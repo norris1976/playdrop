@@ -8,5 +8,5 @@ export function DailyStamp({ className = "" }: { className?: string }) {
   useEffect(() => {
     setLabel(`DAILY #${dailyIndex()}`);
   }, []);
-  return <p className={`font-mono text-xs font-bold tracking-wide ${className}`}>{label}</p>;
+  return <span className={`font-mono text-xs font-bold tracking-wide ${className}`}>{label}</span>;
 }
