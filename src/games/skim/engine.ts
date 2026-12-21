@@ -221,7 +221,7 @@ function totalPoints(model: SkimModel) {
 function stoneLine(item: ThrowRecord) {
   const marks = item.qualities.map((quality) => (quality === "perfect" ? "✨" : "〰️")).join("");
   const goal = item.targetHit ? "🎯" : "";
-  const body = item.skips > 0 ? `${marks}${goal}` : "·";
+  const body = item.skips > 0 ? `${marks}${goal}` : "💧";
   const skips = `${item.skips} skip${item.skips === 1 ? "" : "s"}`;
   return `🪨 ${body} (${skips} · ${Math.round(item.meters)}m)`;
 }
@@ -828,6 +828,11 @@ export function draw(model: SkimModel, ctx: CanvasRenderingContext2D, w: number,
   drawCoach(model, ctx, w, h);
 }
 
+/** Canvas throws IndexSizeError when an arc or ellipse radius is not strictly positive. */
+function rad(value: number): number {
+  return value > 0 ? value : 0.5;
+}
+
 function drawLake(model: SkimModel, ctx: CanvasRenderingContext2D, layout: Layout) {
   const { w, h, water } = layout;
   const sky = ctx.createLinearGradient(0, 0, 0, water);
@@ -845,13 +850,13 @@ function drawLake(model: SkimModel, ctx: CanvasRenderingContext2D, layout: Layou
   halo.addColorStop(1, "rgba(255, 179, 107, 0)");
   ctx.fillStyle = halo;
   ctx.beginPath();
-  ctx.arc(sunX, sunY, 78, 0, Math.PI * 2);
+  ctx.arc(sunX, sunY, rad(78), 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = LEMON;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.arc(sunX, sunY, Math.min(34, w * 0.045), 0, Math.PI * 2);
+  ctx.arc(sunX, sunY, rad(Math.min(34, w * 0.045)), 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
@@ -878,18 +883,18 @@ function drawClouds(model: SkimModel, ctx: CanvasRenderingContext2D, layout: Lay
   const drift = model.time * (10 + model.wind * 1.5) - layout.cam * 0.12 * layout.zoom;
   ctx.fillStyle = "rgba(255, 243, 214, 0.92)";
   ctx.strokeStyle = INK;
-  ctx.lineWidth = 2;
+  ctx.lineWidth = 4.5;
   for (const cloud of puff) {
     const span = layout.w + 220;
     const x = ((cloud.x + drift) % span + span) % span - 80;
     const y = layout.water * cloud.y;
     const s = cloud.s;
     ctx.beginPath();
-    ctx.ellipse(x, y, 28 * s, 14 * s, 0, 0, Math.PI * 2);
-    ctx.ellipse(x + 22 * s, y + 4 * s, 20 * s, 12 * s, 0, 0, Math.PI * 2);
-    ctx.ellipse(x - 20 * s, y + 5 * s, 16 * s, 10 * s, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.ellipse(x, y, rad(28 * s), rad(14 * s), 0, 0, Math.PI * 2);
+    ctx.ellipse(x + 22 * s, y + 4 * s, rad(20 * s), rad(12 * s), 0, 0, Math.PI * 2);
+    ctx.ellipse(x - 20 * s, y + 5 * s, rad(16 * s), rad(10 * s), 0, 0, Math.PI * 2);
     ctx.stroke();
+    ctx.fill();
   }
 }
 
@@ -1000,7 +1005,7 @@ function drawGusts(model: SkimModel, ctx: CanvasRenderingContext2D, layout: Layo
     glow.addColorStop(1, "rgba(255, 210, 63, 0)");
     ctx.fillStyle = glow;
     ctx.beginPath();
-    ctx.ellipse(center.sx, center.sy, half, 11 * layout.zoom, 0, 0, Math.PI * 2);
+    ctx.ellipse(center.sx, center.sy, rad(half), rad(11 * layout.zoom), 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = INK;
     ctx.globalAlpha = 0.45;
@@ -1060,25 +1065,25 @@ function drawTarget(
 function drawLily(ctx: CanvasRenderingContext2D, z: number, hit: boolean) {
   ctx.fillStyle = hit ? "#7DFFC4" : "#1FA37A";
   ctx.beginPath();
-  ctx.ellipse(0, 2 * z, 36 * z, 12 * z, -0.2, 0, Math.PI * 2);
+  ctx.ellipse(0, 2 * z, rad(36 * z), rad(12 * z), -0.2, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = "#148C5A";
   ctx.beginPath();
-  ctx.ellipse(-8 * z, 2 * z, 16 * z, 7 * z, 0.4, 0, Math.PI * 2);
+  ctx.ellipse(-8 * z, 2 * z, rad(16 * z), rad(7 * z), 0.4, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = DROP;
   for (let i = 0; i < 5; i++) {
     const a = -Math.PI / 2 + (i / 5) * Math.PI * 2;
     ctx.beginPath();
-    ctx.ellipse(Math.cos(a) * 6 * z, -6 * z + Math.sin(a) * 4 * z, 4.5 * z, 7 * z, a, 0, Math.PI * 2);
+    ctx.ellipse(Math.cos(a) * 6 * z, -6 * z + Math.sin(a) * 4 * z, rad(4.5 * z), rad(7 * z), a, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   }
   ctx.fillStyle = LEMON;
   ctx.beginPath();
-  ctx.arc(0, -6 * z, 3.2 * z, 0, Math.PI * 2);
+  ctx.arc(0, -6 * z, rad(3.2 * z), 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 }
@@ -1087,30 +1092,30 @@ function drawBuoy(ctx: CanvasRenderingContext2D, z: number, target: Target) {
   const wobble = target.hit ? Math.sin(target.anim * 18) * (1 - target.anim) * 0.35 : 0;
   ctx.rotate(wobble);
   ctx.lineWidth = 2.5;
-  const r = 14 * z;
+  const r = rad(14 * z);
   for (let i = 0; i < 6; i++) {
     ctx.fillStyle = i % 2 === 0 ? LEMON : DROP;
     ctx.beginPath();
     ctx.arc(0, 0, r, (i / 6) * Math.PI * 2, ((i + 1) / 6) * Math.PI * 2);
-    ctx.arc(0, 0, r * 0.55, ((i + 1) / 6) * Math.PI * 2, (i / 6) * Math.PI * 2, true);
+    ctx.arc(0, 0, rad(r * 0.55), ((i + 1) / 6) * Math.PI * 2, (i / 6) * Math.PI * 2, true);
     ctx.closePath();
     ctx.fill();
   }
   ctx.beginPath();
   ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.arc(0, 0, r * 0.55, 0, Math.PI * 2);
+  ctx.arc(0, 0, rad(r * 0.55), 0, Math.PI * 2);
   ctx.stroke();
 }
 
 function drawDuck(ctx: CanvasRenderingContext2D, z: number, target: Target, time: number) {
-  const flutter = target.hit ? Math.sin(time * 28) * (1 - target.anim) * 5 * z : 0;
+  const flutter = target.hit ? Math.sin(time * 28) * (1 - target.anim) * 2.5 * z : 0;
   ctx.fillStyle = LEMON;
   ctx.beginPath();
-  ctx.ellipse(0, 0, 16 * z, 9 * z, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, rad(16 * z), rad(9 * z), 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(10 * z, -7 * z, 6 * z, 0, Math.PI * 2);
+  ctx.arc(10 * z, -7 * z, rad(6 * z), 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = "#FF8A3D";
@@ -1123,20 +1128,20 @@ function drawDuck(ctx: CanvasRenderingContext2D, z: number, target: Target, time
   ctx.stroke();
   ctx.fillStyle = INK;
   ctx.beginPath();
-  ctx.arc(12 * z, -8 * z, 1.3 * z, 0, Math.PI * 2);
+  ctx.arc(12 * z, -8 * z, rad(1.3 * z), 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = target.hit ? BUTTER : "#F0B429";
   ctx.beginPath();
-  ctx.ellipse(-2 * z, 1 * z, 7 * z, 4 * z + flutter, -0.4, 0, Math.PI * 2);
+  ctx.ellipse(-2 * z, 1 * z, rad(7 * z), rad(Math.max(1.2 * z, 4 * z + flutter)), -0.4, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 }
 
 function drawRipple(ctx: CanvasRenderingContext2D, layout: Layout, ripple: Ripple) {
   const p = toScreen(layout, ripple.x, 0);
-  const radius = (8 + ripple.age * 78) * layout.zoom;
+  const radius = rad((8 + ripple.age * 78) * layout.zoom);
   ctx.beginPath();
-  ctx.ellipse(p.sx, p.sy, radius, radius * 0.34, 0, 0, Math.PI * 2);
+  ctx.ellipse(p.sx, p.sy, radius, rad(radius * 0.34), 0, 0, Math.PI * 2);
   ctx.strokeStyle = ripple.tone === "plunk" ? DROP : ripple.tone === "perfect" ? LEMON : MINT;
   ctx.globalAlpha = Math.max(0, 1 - ripple.age / 1.15);
   ctx.lineWidth = ripple.tone === "perfect" ? 3 : 2;
@@ -1158,7 +1163,7 @@ function drawPier(model: SkimModel, ctx: CanvasRenderingContext2D, layout: Layou
     const foam = toScreen(layout, x + 4, 0);
     ctx.fillStyle = "rgba(255, 243, 214, 0.85)";
     ctx.beginPath();
-    ctx.ellipse(foam.sx, foam.sy, 10 * z, 3.5 * z, 0, 0, Math.PI * 2);
+    ctx.ellipse(foam.sx, foam.sy, rad(10 * z), rad(3.5 * z), 0, 0, Math.PI * 2);
     ctx.fill();
   }
 
@@ -1188,7 +1193,7 @@ function drawPier(model: SkimModel, ctx: CanvasRenderingContext2D, layout: Layou
   ctx.fill();
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(bollard.sx + 4 * z, bollard.sy - 4 * z, 7 * z, Math.PI * 0.15, Math.PI * 1.5);
+  ctx.arc(bollard.sx + 4 * z, bollard.sy - 4 * z, rad(7 * z), Math.PI * 0.15, Math.PI * 1.5);
   ctx.stroke();
 
   drawPennant(model, ctx, layout);
@@ -1294,7 +1299,7 @@ function traceArc(
     if (index % 3 !== 0) return;
     const p = toScreen(layout, sample.x, sample.y);
     ctx.beginPath();
-    ctx.arc(p.sx, p.sy, 3.4, 0, Math.PI * 2);
+    ctx.arc(p.sx, p.sy, rad(3.4), 0, Math.PI * 2);
     ctx.fillStyle = color;
     ctx.fill();
     ctx.lineWidth = 1.6;
@@ -1309,7 +1314,7 @@ function drawRing(model: SkimModel, ctx: CanvasRenderingContext2D, layout: Layou
   const predicted = predictEntry(flight.stone, model.wind);
   if (!predicted || predicted.t > 0.45) return;
   const p = toScreen(layout, predicted.x, 0);
-  const radius = 9 + 28 * (predicted.t / 0.45);
+  const radius = rad(9 + 28 * (predicted.t / 0.45));
   ctx.beginPath();
   ctx.arc(p.sx, p.sy, radius, 0, Math.PI * 2);
   ctx.strokeStyle = INK;
@@ -1320,7 +1325,7 @@ function drawRing(model: SkimModel, ctx: CanvasRenderingContext2D, layout: Layou
   ctx.stroke();
   ctx.fillStyle = LEMON;
   ctx.beginPath();
-  ctx.arc(p.sx, p.sy, 2.4, 0, Math.PI * 2);
+  ctx.arc(p.sx, p.sy, rad(2.4), 0, Math.PI * 2);
   ctx.fill();
 }
 
@@ -1365,7 +1370,7 @@ function drawTrail(model: SkimModel, ctx: CanvasRenderingContext2D, layout: Layo
     ctx.globalAlpha = 0.15 + t * 0.55;
     ctx.fillStyle = gold ? LEMON : BUTTER;
     ctx.beginPath();
-    ctx.ellipse(p.sx, p.sy, (1.5 + t * 7) * layout.zoom, (1 + t * 3) * layout.zoom, 0, 0, Math.PI * 2);
+    ctx.ellipse(p.sx, p.sy, rad((1.5 + t * 7) * layout.zoom), rad((1 + t * 3) * layout.zoom), 0, 0, Math.PI * 2);
     ctx.fill();
   });
   ctx.globalAlpha = 1;
@@ -1377,7 +1382,7 @@ function drawDrops(model: SkimModel, ctx: CanvasRenderingContext2D, layout: Layo
     ctx.globalAlpha = Math.max(0, drop.life / drop.max);
     ctx.fillStyle = drop.color;
     ctx.beginPath();
-    ctx.arc(p.sx, p.sy, drop.r, 0, Math.PI * 2);
+    ctx.arc(p.sx, p.sy, rad(drop.r), 0, Math.PI * 2);
     ctx.fill();
     if (drop.bubble) {
       ctx.strokeStyle = INK;
@@ -1437,17 +1442,17 @@ function drawStone(
   ctx.strokeStyle = INK;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.ellipse(0, 0, radius * 1.2, radius * 0.82, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, rad(radius * 1.2), rad(radius * 0.82), 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = gold ? BUTTER : "#D4894A";
   ctx.beginPath();
-  ctx.ellipse(0, 0, radius * 0.7, radius * 0.26, 0.5, 0, Math.PI * 2);
+  ctx.ellipse(0, 0, rad(radius * 0.7), rad(radius * 0.26), 0.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = "rgba(255, 243, 214, 0.95)";
   ctx.beginPath();
-  ctx.ellipse(-radius * 0.32, -radius * 0.22, radius * 0.28, radius * 0.16, -0.6, 0, Math.PI * 2);
+  ctx.ellipse(-radius * 0.32, -radius * 0.22, rad(radius * 0.28), rad(radius * 0.16), -0.6, 0, Math.PI * 2);
   ctx.fill();
   ctx.restore();
 }
@@ -1488,7 +1493,7 @@ function drawAnchor(model: SkimModel, ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = "rgba(255, 243, 214, 0.35)";
   ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.arc(model.anchor.x, model.anchor.y, 16, 0, Math.PI * 2);
+  ctx.arc(model.anchor.x, model.anchor.y, rad(16), 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
   ctx.setLineDash([5, 5]);
@@ -1522,7 +1527,7 @@ function drawCoach(model: SkimModel, ctx: CanvasRenderingContext2D, w: number, h
     const tx = x0 + (x1 - x0) * travel;
     const ty = y0 + (y1 - y0) * travel;
     ctx.beginPath();
-    ctx.arc(tx, ty, 11, 0, Math.PI * 2);
+    ctx.arc(tx, ty, rad(11), 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     paintText(ctx, "Drag anywhere to aim", (x0 + x1) / 2, y0 - 28, BUTTER, 15);
@@ -1626,7 +1631,7 @@ export function downloadPostcard(model: SkimModel) {
   ctx.strokeRect(84, panelY, 912, 500);
   ctx.fillStyle = LEMON;
   ctx.beginPath();
-  ctx.arc(860, panelY + 120, 54, 0, Math.PI * 2);
+  ctx.arc(860, panelY + 120, rad(54), 0, Math.PI * 2);
   ctx.fill();
   ctx.lineWidth = 4;
   ctx.stroke();
