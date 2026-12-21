@@ -2,7 +2,7 @@ export const SITE_NAME = "PLAYDROP";
 export const SITE_TAGLINE = "One new tiny browser game every week";
 
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://playdrop.vercel.app"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://playdrop-seven.vercel.app"
 ).replace(/\/$/, "");
 
 export const SITE_DESCRIPTION =
