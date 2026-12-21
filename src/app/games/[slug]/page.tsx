@@ -4,7 +4,7 @@ import { GameArticle } from "@/components/game-article";
 import { GameCanvas } from "@/components/game-canvas";
 import { GameShell, LockedStage } from "@/components/game-shell";
 import { JsonLd } from "@/components/json-ld";
-import { games, getGame, isPlayable } from "@/data/games";
+import { games, getGame, isPlayable, stageColor } from "@/data/games";
 import { gameJsonLd } from "@/lib/schema";
 
 type Params = { slug: string };
@@ -45,8 +45,9 @@ export async function generateViewport({
   params: Promise<Params>;
 }): Promise<Viewport> {
   const { slug } = await params;
+  const game = getGame(slug);
   return {
-    themeColor: slug === "night-signal" ? "#0B1724" : "#FBF8F3",
+    themeColor: game ? stageColor(game) : "#FFF3D6",
   };
 }
 

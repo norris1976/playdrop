@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { fallbackTheme, resolveTheme } from "../src/data/games";
 import { dailyIndex } from "../src/lib/daily";
+import { formatDayHour, formatHms, msUntilNextFridayUtc, msUntilNextUtcMidnight, shiftDateKey } from "../src/lib/clock";
 import {
   SHAPES,
   clipHalfPlane,
@@ -131,6 +133,35 @@ test("practice harbours are solvable", () => {
       true,
     );
   }
+});
+
+test("candy themes keep the named worlds and fill future drops", () => {
+  const skim = resolveTheme({
+    accentColor: "#1F6F78",
+    theme: { sunset: "#FFB36B", water: "#148C8C", deep: "#0B5E66", accent: "#FFE066" },
+  });
+  assert.equal(skim.sunset, "#FFB36B");
+  assert.equal(skim.water, "#148C8C");
+  assert.equal(skim.piece, "#2EC4B6");
+  const future = fallbackTheme("#336699");
+  assert.equal(future.accent, "#FFE066");
+  assert.notEqual(future.deep.toLowerCase(), "#336699");
+});
+
+test("friday countdown lands on the following Friday at 00:00 UTC", () => {
+  const friday = Date.UTC(2026, 11, 18, 15, 0, 0);
+  assert.equal(msUntilNextFridayUtc(friday), 7 * 86_400_000 - 15 * 3_600_000);
+  const thursday = Date.UTC(2026, 11, 17, 23, 0, 0);
+  assert.equal(msUntilNextFridayUtc(thursday), 3_600_000);
+  assert.equal(formatDayHour(3_600_000), "0d 1h");
+  assert.equal(formatHms(3_661_000), "01:01:01");
+  const justBeforeMidnight = Date.UTC(2026, 11, 20, 23, 59, 0);
+  assert.equal(msUntilNextUtcMidnight(justBeforeMidnight), 60_000);
+});
+
+test("streak dates step in UTC", () => {
+  assert.equal(shiftDateKey("2026-12-31", 1), "2027-01-01");
+  assert.equal(shiftDateKey("2026-12-18", -1), "2026-12-17");
 });
 
 test("shallow stones skip and steep stones plunk", () => {

@@ -10,17 +10,38 @@ export default function AppleIcon() {
         style={{
           width: 180,
           height: 180,
-          background: "#FBF8F3",
+          background: "#FFF3D6",
           display: "flex",
-          flexDirection: "column",
           alignItems: "center",
           justifyContent: "center",
-          color: "#171A1D",
-          border: "8px solid #171A1D",
+          border: "10px solid #1B1530",
+          borderRadius: 36,
         }}
       >
-        <div style={{ display: "flex", fontSize: 72, fontWeight: 700 }}>P</div>
-        <div style={{ display: "flex", width: 84, height: 10, background: "#1F6F78", marginTop: 8 }} />
+        <div
+          style={{
+            width: 78,
+            height: 104,
+            background: "#FF4D8D",
+            border: "8px solid #1B1530",
+            borderRadius: "50% 50% 50% 50% / 62% 62% 38% 38%",
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "flex-end",
+            padding: 10,
+          }}
+        >
+          <div
+            style={{
+              width: 22,
+              height: 22,
+              background: "#FFD23F",
+              border: "4px solid #1B1530",
+              borderRadius: 999,
+              display: "flex",
+            }}
+          />
+        </div>
       </div>
     ),
     size,

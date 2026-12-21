@@ -1,20 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Space_Grotesk } from "next/font/google";
+import { Lilita_One, Nunito, Space_Mono } from "next/font/google";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-const fraunces = Fraunces({
+const display = Lilita_One({
   subsets: ["latin"],
+  weight: "400",
   display: "swap",
-  variable: "--font-fraunces",
-  weight: ["500", "600", "700"],
+  variable: "--font-display",
 });
 
-const grotesk = Space_Grotesk({
+const body = Nunito({
   subsets: ["latin"],
+  weight: ["500", "700", "800", "900"],
   display: "swap",
-  variable: "--font-grotesk",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-body",
+});
+
+const mono = Space_Mono({
+  subsets: ["latin"],
+  weight: "700",
+  display: "swap",
+  variable: "--font-mono-face",
 });
 
 export const metadata: Metadata = {
@@ -55,9 +62,10 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FBF8F3",
+  themeColor: "#FFF3D6",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -67,7 +75,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${fraunces.variable} ${grotesk.variable} antialiased`}>
+      <body className={`${display.variable} ${body.variable} ${mono.variable} font-sans antialiased`}>
         {children}
       </body>
     </html>

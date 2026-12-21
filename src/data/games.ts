@@ -14,6 +14,37 @@ export const ALL_GAMES_FREE = false;
 
 export type GameStatus = "featured" | "launch-unlocked" | "archived-locked";
 
+/** Per-game colour world. Missing fields fall back from `accentColor`. */
+export type GameTheme = {
+  sunset?: string;
+  water?: string;
+  deep?: string;
+  accent?: string;
+  paper?: string;
+  shape?: string;
+  cut?: string;
+  piece?: string;
+  sky?: string;
+  beam?: string;
+  signal?: string;
+  reef?: string;
+};
+
+export type ResolvedTheme = {
+  sunset: string;
+  water: string;
+  deep: string;
+  accent: string;
+  paper: string;
+  shape: string;
+  cut: string;
+  piece: string;
+  sky: string;
+  beam: string;
+  signal: string;
+  reef: string;
+};
+
 export type GameCardData = {
   slug: string;
   title: string;
@@ -22,6 +53,7 @@ export type GameCardData = {
   releaseDate: string;
   genre: string;
   accentColor: string;
+  theme?: GameTheme;
   status: GameStatus;
   playable: boolean;
 };
@@ -44,6 +76,12 @@ export const games: GameEntry[] = [
     releaseDate: "2026-12-18",
     genre: "Stone skipping",
     accentColor: "#1F6F78",
+    theme: {
+      sunset: "#FFB36B",
+      water: "#148C8C",
+      deep: "#0B5E66",
+      accent: "#FFE066",
+    },
     status: "featured",
     playable: true,
     seoTitle: "SKIM — Daily stone-skipping browser game",
@@ -99,6 +137,13 @@ export const games: GameEntry[] = [
     releaseDate: "2026-12-25",
     genre: "Shape puzzle",
     accentColor: "#D95D39",
+    theme: {
+      paper: "#FFF1DC",
+      shape: "#FF5A36",
+      cut: "#7B5CFF",
+      piece: "#2EC4B6",
+      accent: "#FF5A36",
+    },
     status: "launch-unlocked",
     playable: true,
     seoTitle: "ONE CUT — Daily shape-splitting browser puzzle",
@@ -153,6 +198,14 @@ export const games: GameEntry[] = [
     releaseDate: "2027-01-01",
     genre: "Beam puzzle",
     accentColor: "#F6C667",
+    theme: {
+      sky: "#0E1430",
+      deep: "#0E1430",
+      beam: "#FFD166",
+      signal: "#5EEAD4",
+      reef: "#FF6B6B",
+      accent: "#FFD166",
+    },
     status: "launch-unlocked",
     playable: true,
     seoTitle: "NIGHT SIGNAL — Daily lighthouse beam puzzle",
@@ -229,4 +282,75 @@ export function statusLabel(status: GameStatus): string {
   if (status === "featured") return "Game of the Week";
   if (status === "launch-unlocked") return "Launch Unlocked";
   return "Archived";
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const raw = hex.replace("#", "").trim();
+  const full = raw.length === 3 ? raw.split("").map((channel) => channel + channel).join("") : raw;
+  const value = Number.parseInt(full, 16);
+  if (!Number.isFinite(value) || full.length !== 6) return [255, 77, 141];
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+
+function rgbToHex(r: number, g: number, b: number): string {
+  const clamp = (channel: number) =>
+    Math.max(0, Math.min(255, Math.round(channel))).toString(16).padStart(2, "0");
+  return `#${clamp(r)}${clamp(g)}${clamp(b)}`.toUpperCase();
+}
+
+function shade(hex: string, amount: number): string {
+  const [r, g, b] = hexToRgb(hex);
+  return rgbToHex(r + amount, g + amount, b + amount);
+}
+
+export function fallbackTheme(accentColor: string): ResolvedTheme {
+  return {
+    sunset: accentColor,
+    water: shade(accentColor, -36),
+    deep: shade(accentColor, -78),
+    accent: "#FFE066",
+    paper: "#FFFDF6",
+    shape: accentColor,
+    cut: "#7B5CFF",
+    piece: "#2EC4B6",
+    sky: "#0E1430",
+    beam: "#FFD166",
+    signal: "#5EEAD4",
+    reef: "#FF6B6B",
+  };
+}
+
+export function resolveTheme(game: Pick<GameCardData, "accentColor" | "theme">): ResolvedTheme {
+  const theme = fallbackTheme(game.accentColor);
+  if (!game.theme) return theme;
+  (Object.keys(game.theme) as (keyof GameTheme)[]).forEach((key) => {
+    const value = game.theme?.[key];
+    if (value) theme[key] = value;
+  });
+  return theme;
+}
+
+export function isDarkHex(hex: string): boolean {
+  const [r, g, b] = hexToRgb(hex);
+  return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.42;
+}
+
+export function stageColor(game: Pick<GameCardData, "slug" | "accentColor" | "theme">): string {
+  const theme = resolveTheme(game);
+  if (game.slug === "night-signal") return theme.sky;
+  if (game.slug === "one-cut") return theme.paper;
+  if (game.slug === "skim") return theme.sunset;
+  return theme.paper;
+}
+
+export function otherPlayableGames(slug: string): GameEntry[] {
+  return games.filter((game) => game.slug !== slug && isPlayable(game));
+}
+
+export function nextPlayableGame(slug: string): GameEntry | undefined {
+  const playable = games.filter((game) => isPlayable(game));
+  if (playable.length === 0) return undefined;
+  const index = playable.findIndex((game) => game.slug === slug);
+  if (index === -1) return playable[0];
+  return playable[(index + 1) % playable.length];
 }
