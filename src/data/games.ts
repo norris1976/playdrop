@@ -212,7 +212,7 @@ export const games: GameEntry[] = [
     seoDescription:
       "Rotate lighthouse beams to light every boat and miss every reef in NIGHT SIGNAL, a free daily harbour puzzle. Three UTC-seeded boards. Lowest moves wins.",
     howToPlay: [
-      "Each harbour is a chart of lighthouses, mirror buoys, boats, and reefs.",
+      "Tap a lighthouse to turn its beam. Light every boat. Keep the beam off the reefs.",
       "Tap a lighthouse or a mirror to rotate it. Beams update live.",
       "Light every boat. If a beam touches a reef, the rock flashes and a foghorn sounds — that heading does not clear the harbour.",
       "The daily night is three harbours: Calm Cove, Foggy Strait, and Storm Sound. Fewer moves against par is better.",
