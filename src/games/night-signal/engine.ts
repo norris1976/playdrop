@@ -3,6 +3,7 @@ import { motionScale, uiFont } from "@/lib/canvas";
 import { dailyIndex, utcDateKey } from "@/lib/daily";
 import { SITE_URL } from "@/lib/site";
 import {
+  type BeamSeg,
   type EvalResult,
   type PuzzleDef,
   type RotKind,
@@ -105,7 +106,7 @@ export type SignalModel = {
 const INK = "#1B1530";
 const ONBOARD_KEY = "playdrop-signal-onboarded";
 const MIRROR_TIP_KEY = "playdrop-signal-mirror-tip";
-const REEF_BANNER = "Beam is hitting a reef — tap the lighthouse to turn it";
+const REEF_BANNER = "Beam hitting a reef — tap lighthouse to turn";
 
 function starCount(moves: number, par: number): number {
   if (moves <= par) return 3;
@@ -237,6 +238,7 @@ function armBoard(model: SignalModel) {
   model.pops = state.board.def.markers.map(() => 0);
   sync(model);
   model.mirrorTip = hasMirror(state.board.def) && !readFlag(MIRROR_TIP_KEY);
+  if (state.solved) hideTips(model);
   const reefs = model.eval?.reefsHit ?? 0;
   if (reefs > 0 && !state.solved) {
     model.flash = 1;
@@ -259,6 +261,11 @@ function dismissMirrorTip(model: SignalModel) {
   if (!model.mirrorTip) return;
   model.mirrorTip = false;
   writeFlag(MIRROR_TIP_KEY);
+}
+
+function hideTips(model: SignalModel) {
+  dismissOnboard(model);
+  dismissMirrorTip(model);
 }
 
 function rotatorButton(def: PuzzleDef, index: number): SignalButton {
@@ -409,7 +416,8 @@ export function rotate(model: SignalModel, index: number): boolean {
     }
   });
   if (after > before) sfx.boat();
-  if (reefs > 0 && reefs >= beforeReef) {
+  if (state.solved) hideTips(model);
+  if (reefs > 0 && reefs >= beforeReef && !state.solved) {
     model.flash = 1;
     model.shake = reducedMotion() ? 0 : 0.42;
     model.message = "REEF HIT!";
@@ -939,6 +947,18 @@ function drawReef(ctx: CanvasRenderingContext2D, cell: number, hit: boolean, tim
   }
 }
 
+function beamSpan(seg: BeamSeg): number {
+  return Math.hypot(seg.x2 - seg.x1, seg.y2 - seg.y1);
+}
+
+/** Reef sitting one step from the lamp or mirror that fired this segment. */
+function adjacentReefBeam(def: PuzzleDef, seg: BeamSeg): boolean {
+  if (!seg.reef || beamSpan(seg) > 1.45) return false;
+  return def.rotators.some(
+    (rotator) => Math.abs(rotator.x + 0.5 - seg.x1) < 0.2 && Math.abs(rotator.y + 0.5 - seg.y1) < 0.2,
+  );
+}
+
 function drawChevrons(
   ctx: CanvasRenderingContext2D,
   x1: number,
@@ -947,6 +967,7 @@ function drawChevrons(
   y2: number,
   cell: number,
   time: number,
+  color = "#7A3B00",
 ) {
   const dx = x2 - x1;
   const dy = y2 - y1;
@@ -959,7 +980,7 @@ function drawChevrons(
   const spacing = Math.max(16, cell * 0.55);
   const shift = reducedMotion() ? spacing * 0.45 : (time * cell * 0.7) % spacing;
   const size = Math.max(4.5, cell * 0.12);
-  ctx.fillStyle = "#7A3B00";
+  ctx.fillStyle = color;
   for (let d = shift + size; d < len - size * 0.2; d += spacing) {
     const cx = x1 + ux * d;
     const cy = y1 + uy * d;
@@ -1279,19 +1300,53 @@ export function draw(model: SignalModel, ctx: CanvasRenderingContext2D, w: numbe
       const b = cellCenter(box, seg.x2, seg.y2);
       const x2 = a.x + (b.x - a.x) * grow;
       const y2 = a.y + (b.y - a.y) * grow;
-      ctx.strokeStyle = "rgba(255, 186, 46, 0.55)";
-      ctx.lineWidth = box.cell * 0.24;
+      const hot = adjacentReefBeam(def, seg);
+      const danger = seg.reef;
+      ctx.save();
+      if (hot) {
+        ctx.shadowColor = "rgba(255, 36, 28, 0.95)";
+        ctx.shadowBlur = box.cell * 0.2;
+      }
+      ctx.strokeStyle = hot
+        ? "rgba(255, 32, 24, 0.96)"
+        : danger
+          ? "rgba(255, 72, 56, 0.7)"
+          : "rgba(255, 186, 46, 0.55)";
+      ctx.lineWidth = box.cell * (hot ? 0.4 : danger ? 0.28 : 0.24);
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(x2, y2);
       ctx.stroke();
-      ctx.strokeStyle = "#FFD15A";
-      ctx.lineWidth = Math.max(2.5, box.cell * 0.08);
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = hot ? "#FFE8E4" : danger ? "#FFB0A6" : "#FFD15A";
+      ctx.lineWidth = hot
+        ? Math.max(5.5, box.cell * 0.18)
+        : danger
+          ? Math.max(3.4, box.cell * 0.12)
+          : Math.max(2.5, box.cell * 0.08);
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(x2, y2);
       ctx.stroke();
-      drawChevrons(ctx, a.x, a.y, x2, y2, box.cell, model.time);
+      if (hot) {
+        ctx.strokeStyle = "#FFFFFF";
+        ctx.lineWidth = Math.max(2.4, box.cell * 0.07);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+      ctx.restore();
+      drawChevrons(
+        ctx,
+        a.x,
+        a.y,
+        x2,
+        y2,
+        box.cell,
+        model.time,
+        hot ? "#6E120E" : danger ? "#5C120E" : "#7A3B00",
+      );
       if (grow > 0.72 && mirrorPoint(def, seg.x2, seg.y2)) {
         const key = `${seg.x2.toFixed(2)},${seg.y2.toFixed(2)}`;
         if (!sparks.some((spark) => spark.key === key)) sparks.push({ x: b.x, y: b.y, key });
@@ -1362,6 +1417,35 @@ export function draw(model: SignalModel, ctx: CanvasRenderingContext2D, w: numbe
     ctx.restore();
   });
 
+  if (evalResult) {
+    ctx.save();
+    ctx.lineCap = "round";
+    for (const seg of evalResult.beams) {
+      if (!adjacentReefBeam(def, seg)) continue;
+      const a = cellCenter(box, seg.x1, seg.y1);
+      const b = cellCenter(box, seg.x2, seg.y2);
+      const x2 = a.x + (b.x - a.x) * grow;
+      const y2 = a.y + (b.y - a.y) * grow;
+      const sx = a.x + (x2 - a.x) * 0.3;
+      const sy = a.y + (y2 - a.y) * 0.3;
+      const ex = a.x + (x2 - a.x) * 0.76;
+      const ey = a.y + (y2 - a.y) * 0.76;
+      ctx.strokeStyle = "rgba(255, 48, 36, 0.98)";
+      ctx.lineWidth = Math.max(8, box.cell * 0.22);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.lineWidth = Math.max(3, box.cell * 0.08);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(ex, ey);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   for (const ripple of model.ripples) {
     const life = ripple.kind === "water" ? 0.55 : 0.42;
     const t = ripple.age / life;
@@ -1396,7 +1480,7 @@ export function draw(model: SignalModel, ctx: CanvasRenderingContext2D, w: numbe
   }
   ctx.restore();
 
-  if (alpha > 0 && def.rotators[0]) {
+  if (!state.solved && alpha > 0 && def.rotators[0]) {
     const p = cellCenter(box, def.rotators[0].x + 0.5, def.rotators[0].y + 0.5);
     const flip = p.y - (model.chromeTop || 0) < box.cell * 1.6;
     const anchorY = p.y + (flip ? box.cell * 0.42 : -box.cell * 0.62);
@@ -1405,7 +1489,7 @@ export function draw(model: SignalModel, ctx: CanvasRenderingContext2D, w: numbe
   }
 
   const mirrorIndex = def.rotators.findIndex((rotator) => rotator.kind === "mirror");
-  if (model.mirrorTip && mirrorIndex >= 0 && !(alpha > 0 && mirrorIndex === 0)) {
+  if (!state.solved && model.mirrorTip && mirrorIndex >= 0 && !(alpha > 0 && mirrorIndex === 0)) {
     const rotator = def.rotators[mirrorIndex];
     const p = cellCenter(box, rotator.x + 0.5, rotator.y + 0.5);
     let flip = p.y - (model.chromeTop || 0) < box.cell * 1.6;

@@ -116,7 +116,7 @@ function ObjectivePill({ hud }: { hud: SignalHud }) {
     return (
       <p className="inline-flex max-w-full items-center justify-center gap-1 rounded-full border-[3px] border-ink bg-[#FF6B6B] px-3 py-1 text-center text-[13px] font-extrabold leading-tight text-ink shadow-[0_3px_0_#1B1530]">
         <ReefIcon />
-        Beam hitting a reef — turn it away
+        Beam hitting a reef — tap lighthouse to turn
       </p>
     );
   }
@@ -302,12 +302,12 @@ export default function NightSignalGame() {
               {hud.isLast ? "Night’s signal" : "Next harbour"}
             </button>
           ) : null}
-          <div className="pointer-events-auto flex w-full max-w-full items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="signal-controls pointer-events-auto flex w-full max-w-full flex-wrap items-center justify-center gap-2">
             {hud.labels.map((label, index) => (
               <button
                 key={`${label.kind}-${label.text}-${index}`}
                 type="button"
-                className="btn btn-tiny btn-ghost shrink-0 whitespace-nowrap"
+                className="btn btn-tiny btn-ghost whitespace-nowrap px-2.5 py-1.5 text-xs sm:px-3.5 sm:text-sm"
                 onClick={() => {
                   rotate(model, index);
                   refresh();
@@ -319,7 +319,7 @@ export default function NightSignalGame() {
             ))}
             <button
               type="button"
-              className="btn btn-tiny btn-ghost shrink-0 whitespace-nowrap"
+              className="btn btn-tiny btn-ghost whitespace-nowrap px-2.5 py-1.5 text-xs sm:px-3.5 sm:text-sm"
               onClick={() => {
                 resetHarbour(model);
                 refresh();
@@ -330,7 +330,7 @@ export default function NightSignalGame() {
             {hud.mode === "practice" ? (
               <button
                 type="button"
-                className="btn btn-tiny btn-ghost shrink-0 whitespace-nowrap"
+                className="btn btn-tiny btn-ghost whitespace-nowrap px-2.5 py-1.5 text-xs sm:px-3.5 sm:text-sm"
                 onClick={() => {
                   replaceSignal(model, "practice");
                   refresh();
