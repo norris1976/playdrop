@@ -26,13 +26,12 @@ export default function ArchivePage() {
     <>
       <JsonLd data={collectionJsonLd(games)} />
       <SiteHeader />
-      <main className="paper-grain mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <p className="kicker">All drops</p>
-        <h1 className="mt-2 font-serif text-5xl font-semibold tracking-tight sm:text-6xl">Archive</h1>
-        <p className="mt-4 max-w-2xl text-base leading-relaxed text-ink-soft">
-          One tiny game each Friday. During its week it is free to play. After that it usually
-          stays here, readable and locked, until you open it again. The three Launch Collection
-          games never lock.
+        <h1 className="mt-2 font-serif text-5xl tracking-wide sm:text-6xl">Archive</h1>
+        <p className="mt-4 max-w-2xl text-base font-extrabold leading-relaxed text-ink-soft">
+          One tiny game each Friday. During its week it is free to play. After that, a normal drop stays here and the
+          cabinet locks. The Launch Collection never locks.
         </p>
         <div className="mt-8">
           <WeeklyFormatNote />

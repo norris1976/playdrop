@@ -44,15 +44,52 @@ function noise(ctx: AudioContext, duration: number, gain: number, frequency: num
   source.stop(ctx.currentTime + duration + 0.02);
 }
 
+const MUTE_KEY = "playdrop-muted";
+
 class Sfx {
   private ctx: AudioContext | null = null;
   private failed = false;
+  private muted = false;
+  private prefsReady = false;
+
+  private readPrefs() {
+    if (this.prefsReady || typeof window === "undefined") return;
+    this.prefsReady = true;
+    try {
+      this.muted = window.localStorage.getItem(MUTE_KEY) === "1";
+    } catch {
+      this.muted = false;
+    }
+  }
+
+  setMuted(muted: boolean) {
+    this.muted = muted;
+    this.prefsReady = true;
+    try {
+      window.localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
+    } catch {
+      /* Private mode should not break the toggle. */
+    }
+    if (typeof window !== "undefined") window.dispatchEvent(new Event("playdrop-muted"));
+  }
+
+  isMuted() {
+    this.readPrefs();
+    return this.muted;
+  }
+
+  private blocked() {
+    this.readPrefs();
+    return this.muted;
+  }
 
   unlock() {
+    if (this.blocked()) return;
     this.context();
   }
 
   private context(): AudioContext | null {
+    if (this.blocked()) return null;
     if (this.failed || typeof window === "undefined") return null;
     try {
       if (!this.ctx) {
@@ -72,6 +109,7 @@ class Sfx {
   }
 
   plip(skip: number) {
+    if (this.blocked()) return;
     const ctx = this.context();
     if (!ctx) return;
     const freq = Math.max(280, 920 - skip * 70);
@@ -79,6 +117,7 @@ class Sfx {
   }
 
   plunk() {
+    if (this.blocked()) return;
     const ctx = this.context();
     if (!ctx) return;
     tone(ctx, 140, 0.22, "sine", 0.07, 70);
@@ -86,6 +125,7 @@ class Sfx {
   }
 
   slice() {
+    if (this.blocked()) return;
     const ctx = this.context();
     if (!ctx) return;
     noise(ctx, 0.12, 0.06, 1800);
@@ -93,6 +133,7 @@ class Sfx {
   }
 
   chime(accuracy: number) {
+    if (this.blocked()) return;
     const ctx = this.context();
     if (!ctx) return;
     const freq = 480 + accuracy * 3.2;
@@ -104,12 +145,14 @@ class Sfx {
   }
 
   click() {
+    if (this.blocked()) return;
     const ctx = this.context();
     if (!ctx) return;
     tone(ctx, 520, 0.04, "square", 0.02);
   }
 
   boat() {
+    if (this.blocked()) return;
     const ctx = this.context();
     if (!ctx) return;
     tone(ctx, 660, 0.18, "sine", 0.045);
@@ -117,6 +160,7 @@ class Sfx {
   }
 
   foghorn() {
+    if (this.blocked()) return;
     const ctx = this.context();
     if (!ctx) return;
     tone(ctx, 110, 0.45, "sawtooth", 0.03, 70);

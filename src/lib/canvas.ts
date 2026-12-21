@@ -17,12 +17,24 @@ export function fitCanvas(
   return { ctx, w, h };
 }
 
+/**
+ * Canvas type. Display faces (Lilita One) only ship weight 400 — asking for
+ * 700 makes the browser drop the face and the SKIM postcard falls back.
+ * Body faces are Nunito 500/700/800/900, so 600 snaps to the loaded 700.
+ */
 export function uiFont(weight: number, size: number, serif = false): string {
   const body = getComputedStyle(document.body);
-  const family = serif
-    ? body.getPropertyValue("--font-fraunces").trim() || "Palatino, serif"
-    : body.getPropertyValue("--font-grotesk").trim() || "sans-serif";
-  return `${weight} ${size}px ${family}`;
+  const display =
+    body.getPropertyValue("--font-display").trim() ||
+    body.getPropertyValue("--font-fraunces").trim() ||
+    '"Lilita One", system-ui, sans-serif';
+  const sans =
+    body.getPropertyValue("--font-body").trim() ||
+    body.getPropertyValue("--font-grotesk").trim() ||
+    "Nunito, sans-serif";
+  if (serif) return `400 ${size}px ${display}`;
+  const bodyWeight = weight >= 850 ? 900 : weight >= 750 ? 800 : weight >= 600 ? 700 : 500;
+  return `${bodyWeight} ${size}px ${sans}`;
 }
 
 export function motionScale(): number {

@@ -10,17 +10,24 @@ export default function Icon() {
         style={{
           width: 32,
           height: 32,
-          background: "#FBF8F3",
+          background: "#FFF3D6",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          border: "2px solid #171A1D",
-          color: "#171A1D",
-          fontSize: 18,
-          fontWeight: 700,
+          border: "2px solid #1B1530",
+          borderRadius: 8,
         }}
       >
-        P
+        <div
+          style={{
+            width: 14,
+            height: 18,
+            background: "#FF4D8D",
+            border: "2px solid #1B1530",
+            borderRadius: "50% 50% 50% 50% / 62% 62% 38% 38%",
+            display: "flex",
+          }}
+        />
       </div>
     ),
     size,

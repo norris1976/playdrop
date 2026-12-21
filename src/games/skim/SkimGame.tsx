@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { fitCanvas } from "@/lib/canvas";
+import { PlayNextLink } from "@/components/play-next-link";
 import { ShareBar } from "@/components/share-bar";
 import {
   type SkimHud,
@@ -88,48 +89,64 @@ export default function SkimGame() {
         }}
       />
       <div className="pointer-events-none absolute inset-0">
-        <div className="pointer-events-auto absolute left-1/2 top-16 flex -translate-x-1/2 flex-wrap items-center justify-center gap-2">
-          <div className="ink-card-tight flex overflow-hidden bg-paper text-sm font-semibold">
-            <button
-              type="button"
-              className={hud.mode === "daily" ? "bg-ink px-3 py-2 text-paper" : "px-3 py-2"}
-              onClick={() => {
-                replaceSkim(model, "daily");
-                refresh();
-              }}
-            >
-              Daily
-            </button>
-            <button
-              type="button"
-              className={hud.mode === "practice" ? "bg-ink px-3 py-2 text-paper" : "px-3 py-2"}
-              onClick={() => {
-                replaceSkim(model, "practice");
-                refresh();
-              }}
-            >
-              Practice
-            </button>
+        <div className="pointer-events-auto absolute inset-x-2 top-2 z-10 flex flex-col items-center gap-2">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <div className="mode-switch text-sm">
+              <button
+                type="button"
+                className={hud.mode === "daily" ? "bg-ink text-butter" : ""}
+                onClick={() => {
+                  replaceSkim(model, "daily");
+                  refresh();
+                }}
+              >
+                Daily
+              </button>
+              <button
+                type="button"
+                className={hud.mode === "practice" ? "bg-ink text-butter" : ""}
+                onClick={() => {
+                  replaceSkim(model, "practice");
+                  refresh();
+                }}
+              >
+                Practice
+              </button>
+            </div>
+            <p className="chip font-mono text-xs">{hud.stoneLabel}</p>
+            <p className="chip bg-lemon font-mono text-xs">{hud.scoreLabel}</p>
+            {hud.mode === "practice" && hud.showShare && hud.phase !== "results" ? (
+              <button
+                type="button"
+                className="btn btn-tiny btn-ghost"
+                onClick={() => {
+                  replaceSkim(model, "practice");
+                  refresh();
+                }}
+              >
+                New pond
+              </button>
+            ) : null}
           </div>
-          <p className="ink-card-tight bg-paper px-3 py-2 text-sm font-semibold">{hud.stoneLabel}</p>
-          <p className="ink-card-tight bg-paper px-3 py-2 text-sm">{hud.scoreLabel}</p>
+          {hud.phase === "aim" && hud.lastLabel ? (
+            <p className="max-w-xs rounded-full border-2 border-ink bg-paper/95 px-3 py-1 text-center text-xs font-extrabold leading-snug">
+              {hud.lastLabel}
+            </p>
+          ) : null}
         </div>
         {hud.hint ? (
-          <p className="absolute bottom-5 left-1/2 -translate-x-1/2 bg-paper/90 px-3 py-1 text-sm font-medium">
-            {hud.hint}
+          <p className="absolute inset-x-3 bottom-3 z-10 text-center">
+            <span className="hud-hint text-sm">{hud.hint}</span>
           </p>
         ) : null}
-        {hud.phase !== "results" && hud.lastLabel ? (
-          <p className="absolute bottom-5 left-4 max-w-[12rem] text-sm font-medium text-ink">{hud.phase === "aim" ? hud.lastLabel : ""}</p>
-        ) : null}
         {hud.phase === "results" ? (
-          <div className="pointer-events-auto absolute left-1/2 top-1/2 w-[min(92%,440px)] -translate-x-1/2 -translate-y-1/2 ink-card bg-paper p-5 text-center">
+          <div className="results-card pointer-events-auto absolute left-1/2 top-1/2 z-20 max-h-[min(78%,560px)] w-[min(92%,440px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-5 text-center">
             <p className="kicker">Daily pond</p>
-            <h2 className="mt-2 font-serif text-4xl font-semibold">{hud.rank}</h2>
-            <p className="mt-2 text-sm text-ink-soft">{hud.blurb}</p>
-            <p className="mt-3 font-medium">{hud.scoreLabel}</p>
-            <p className="mt-1 text-sm">{hud.bestLabel}</p>
-            <pre className="mt-4 whitespace-pre-wrap text-left font-sans text-sm leading-relaxed">{hud.share}</pre>
+            <h2 className="mt-2 font-serif text-4xl">{hud.rank}</h2>
+            <p className="mt-2 text-sm font-bold text-ink-soft">{hud.blurb}</p>
+            <p className="mt-3 font-mono text-sm font-bold">{hud.scoreLabel}</p>
+            <p className="mt-1 font-mono text-xs">{hud.bestLabel}</p>
+            <pre className="mt-4 whitespace-pre-wrap text-left font-mono text-xs leading-relaxed">{hud.share}</pre>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <ShareBar text={hud.share} onDownload={() => downloadPostcard(model)} />
               <button
@@ -142,21 +159,8 @@ export default function SkimGame() {
               >
                 Replay daily
               </button>
+              <PlayNextLink slug="skim" />
             </div>
-          </div>
-        ) : null}
-        {hud.mode === "practice" && hud.showShare && hud.phase !== "results" ? (
-          <div className="pointer-events-auto absolute bottom-4 right-4 flex flex-col items-end gap-2">
-            <button
-              type="button"
-              className="btn btn-tiny btn-ghost"
-              onClick={() => {
-                replaceSkim(model, "practice");
-                refresh();
-              }}
-            >
-              New pond
-            </button>
           </div>
         ) : null}
       </div>

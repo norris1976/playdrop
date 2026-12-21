@@ -1,11 +1,8 @@
 import type { GameEntry } from "@/data/games";
+import { stageColor } from "@/data/games";
 import Link from "next/link";
-
-const backdrops: Record<string, string> = {
-  skim: "#F6C7A1",
-  "one-cut": "#FAF6EE",
-  "night-signal": "#0B1724",
-};
+import { GameChrome } from "@/components/game-chrome";
+import { NextGameBar } from "@/components/next-game-bar";
 
 export function GameShell({
   game,
@@ -14,22 +11,11 @@ export function GameShell({
   game: GameEntry;
   children: React.ReactNode;
 }) {
-  const dark = game.slug === "night-signal";
   return (
-    <section
-      className={`${dark ? "tone-night" : ""} relative h-[100dvh] overflow-hidden`}
-      style={{ background: backdrops[game.slug] ?? "#FBF8F3" }}
-    >
-      <div className="absolute inset-0">{children}</div>
-      <Link href="/" className={`absolute left-3 top-3 z-30 ${dark ? "hub-link-dark" : "hub-link"}`}>
-        ← Hub
-      </Link>
-      <a
-        href="#how-to-play"
-        className={`absolute right-3 top-3 z-30 ${dark ? "hub-link-dark" : "hub-link"}`}
-      >
-        Rules
-      </a>
+    <section className="flex h-[100dvh] flex-col" style={{ background: stageColor(game) }}>
+      <GameChrome game={game} />
+      <div className="relative min-h-0 flex-1 overflow-hidden">{children}</div>
+      <NextGameBar slug={game.slug} />
     </section>
   );
 }
@@ -37,12 +23,11 @@ export function GameShell({
 export function LockedStage({ game }: { game: GameEntry }) {
   return (
     <div className="grid h-full place-items-center px-6">
-      <div className="ink-card max-w-md bg-paper p-6 text-center">
+      <div className="results-card max-w-md p-6 text-center">
         <p className="kicker">Archived</p>
-        <h1 className="mt-2 font-serif text-4xl font-semibold">{game.title}</h1>
-        <p className="mt-3 text-sm leading-relaxed text-ink-soft">
-          This drop is listed, and the canvas is locked. It opens during its week, or whenever{" "}
-          <code className="bg-ink/5 px-1">playable</code> is turned back on.
+        <h1 className="mt-2 font-serif text-4xl">{game.title}</h1>
+        <p className="mt-3 text-sm font-bold leading-relaxed text-ink-soft">
+          This cabinet is locked. The rules are still below, and it opens again when its week comes around.
         </p>
         <Link href="/archive" className="btn mt-5">
           Back to the archive

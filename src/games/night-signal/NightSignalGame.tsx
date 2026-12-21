@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { PlayNextLink } from "@/components/play-next-link";
 import { ShareBar } from "@/components/share-bar";
 import { fitCanvas } from "@/lib/canvas";
 import {
@@ -64,12 +65,12 @@ export default function NightSignalGame() {
           refresh();
         }}
       />
-      <div className="pointer-events-none absolute inset-0 text-[#EDE6D6]">
-        <div className="pointer-events-auto absolute left-1/2 top-16 flex w-[min(96%,640px)] -translate-x-1/2 flex-wrap items-center justify-center gap-2">
-          <div className="flex overflow-hidden border border-[#EDE6D6] text-sm font-semibold">
+      <div className="pointer-events-none absolute inset-0">
+        <div className="pointer-events-auto absolute inset-x-2 top-2 z-10 flex flex-wrap items-center justify-center gap-2">
+          <div className="mode-switch text-sm">
             <button
               type="button"
-              className={hud.mode === "daily" ? "bg-[#EDE6D6] px-3 py-2 text-ink" : "px-3 py-2"}
+              className={hud.mode === "daily" ? "bg-ink text-butter" : ""}
               onClick={() => {
                 replaceSignal(model, "daily");
                 refresh();
@@ -79,7 +80,7 @@ export default function NightSignalGame() {
             </button>
             <button
               type="button"
-              className={hud.mode === "practice" ? "bg-[#EDE6D6] px-3 py-2 text-ink" : "px-3 py-2"}
+              className={hud.mode === "practice" ? "bg-ink text-butter" : ""}
               onClick={() => {
                 replaceSignal(model, "practice");
                 refresh();
@@ -88,80 +89,79 @@ export default function NightSignalGame() {
               Practice
             </button>
           </div>
-          <p className="border border-[#EDE6D6]/70 px-3 py-2 text-sm">
+          <p className="chip font-mono text-xs">
             {hud.name} · {hud.progress}
           </p>
-          <p className="border border-[#EDE6D6]/70 px-3 py-2 text-sm" aria-live="polite">
+          <p className="chip bg-lemon font-mono text-xs" aria-live="polite">
             {hud.moves} moves · par {hud.par} · {hud.boats}
             {hud.stars ? ` · ${hud.stars}` : ""}
           </p>
         </div>
-        {hud.message ? (
-          <p
-            className="absolute bottom-16 left-1/2 -translate-x-1/2 border border-[#F26D5B] bg-[#0B1724] px-3 py-1 text-sm font-semibold tracking-wide text-[#F26D5B]"
-            role="status"
-          >
-            {hud.message}
-          </p>
-        ) : null}
-        <div className="pointer-events-auto absolute inset-x-3 bottom-4 flex flex-wrap items-center justify-center gap-2">
-          {hud.labels.map((label, index) => (
-            <button
-              key={`${label}-${index}`}
-              type="button"
-              className="btn btn-tiny btn-ghost"
-              onClick={() => {
-                rotate(model, index);
-                refresh();
-              }}
-            >
-              {label}
-            </button>
-          ))}
-          <button
-            type="button"
-            className="btn btn-tiny btn-ghost"
-            onClick={() => {
-              resetHarbour(model);
-              refresh();
-            }}
-          >
-            Reset
-          </button>
-          {hud.solved && hud.mode === "daily" && !hud.showSummary ? (
-            <button
-              type="button"
-              className="btn btn-tiny"
-              onClick={() => {
-                nextHarbour(model);
-                refresh();
-              }}
-            >
-              {hud.isLast ? "Night’s signal" : "Next harbour"}
-            </button>
+        <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-10 flex flex-col items-center gap-2">
+          {hud.message ? (
+            <p className="rounded-full border-[3px] border-ink bg-paper px-3 py-1 text-sm font-extrabold text-[#C9256A]" role="status">
+              {hud.message}
+            </p>
           ) : null}
-          {hud.mode === "practice" ? (
+          <div className="flex max-w-full flex-wrap items-center justify-center gap-2">
+            {hud.labels.map((label, index) => (
+              <button
+                key={`${label}-${index}`}
+                type="button"
+                className="btn btn-tiny btn-ghost"
+                onClick={() => {
+                  rotate(model, index);
+                  refresh();
+                }}
+              >
+                {label}
+              </button>
+            ))}
             <button
               type="button"
               className="btn btn-tiny btn-ghost"
               onClick={() => {
-                replaceSignal(model, "practice");
+                resetHarbour(model);
                 refresh();
               }}
             >
-              New harbour
+              Reset
             </button>
-          ) : null}
+            {hud.solved && hud.mode === "daily" && !hud.showSummary ? (
+              <button
+                type="button"
+                className="btn btn-tiny"
+                onClick={() => {
+                  nextHarbour(model);
+                  refresh();
+                }}
+              >
+                {hud.isLast ? "Night’s signal" : "Next harbour"}
+              </button>
+            ) : null}
+            {hud.mode === "practice" ? (
+              <button
+                type="button"
+                className="btn btn-tiny btn-ghost"
+                onClick={() => {
+                  replaceSignal(model, "practice");
+                  refresh();
+                }}
+              >
+                New harbour
+              </button>
+            ) : null}
+          </div>
         </div>
         {hud.showSummary ? (
-          <div className="pointer-events-auto absolute left-1/2 top-1/2 w-[min(92%,440px)] -translate-x-1/2 -translate-y-1/2 border-2 border-[#EDE6D6] bg-[#0B1724] p-5 text-center shadow-[6px_6px_0_rgba(237,230,214,0.35)]">
-            <p className="kicker text-[#EDE6D6]">The night log</p>
-            <h2 className="mt-2 font-serif text-4xl font-semibold">{hud.rank}</h2>
-            <p className="mt-2 text-sm text-[#EDE6D6]/80">{hud.blurbRank}</p>
-            <p className="mt-3 text-sm">{hud.totalLabel}</p>
-            <pre className="mt-4 whitespace-pre-wrap text-left font-sans text-sm leading-relaxed">{hud.share}</pre>
+          <div className="results-card pointer-events-auto absolute left-1/2 top-1/2 z-20 max-h-[min(78%,560px)] w-[min(92%,440px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-5 text-center">
+            <p className="kicker">The night log</p>
+            <h2 className="mt-2 font-serif text-4xl">{hud.rank}</h2>
+            <p className="mt-2 text-sm font-bold text-ink-soft">{hud.blurbRank}</p>
+            <p className="mt-3 font-mono text-xs">{hud.totalLabel}</p>
+            <pre className="mt-4 whitespace-pre-wrap text-left font-mono text-xs leading-relaxed">{hud.share}</pre>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
-              <ShareBar text={hud.share} tone="night" />
+              <ShareBar text={hud.share} />
               <button
                 type="button"
                 className="btn btn-tiny"
@@ -172,6 +172,7 @@ export default function NightSignalGame() {
               >
                 {hud.mode === "daily" ? "Replay night" : "New harbour"}
               </button>
+              <PlayNextLink slug="night-signal" />
             </div>
           </div>
         ) : null}
