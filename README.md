@@ -22,7 +22,7 @@ npm run build
 npm run start
 ```
 
-Set `NEXT_PUBLIC_SITE_URL` to the public origin (for example `https://playdrop.vercel.app`) so canonical URLs, Open Graph, the sitemap, and share lines match the domain.
+Set `NEXT_PUBLIC_SITE_URL` to the public origin (no trailing slash) so canonical URLs, Open Graph, the sitemap, `robots.txt`, JSON-LD, share lines, and `/llms.txt` match the domain. When the variable is unset, the site uses `https://playdrop-seven.vercel.app`.
 
 ## Add a Friday game
 
@@ -42,4 +42,4 @@ The Weekly Drop Partner card is a single quiet placement. It is not an ad networ
 
 ## Deploy on Vercel
 
-Import `norris1976/playdrop`. Framework preset: Next.js. Add `NEXT_PUBLIC_SITE_URL` in the project environment, then deploy. If the production domain is not `https://playdrop.vercel.app`, update that variable and the absolute URLs in `public/llms.txt`.
+Import `norris1976/playdrop`. Framework preset: Next.js. The public origin defaults to `https://playdrop-seven.vercel.app`. When a custom domain is connected, set `NEXT_PUBLIC_SITE_URL` to that origin and redeploy. Canonical tags, Open Graph and Twitter URLs, the sitemap, `robots.txt`, JSON-LD, in-game share links, and `/llms.txt` all read that one value.
