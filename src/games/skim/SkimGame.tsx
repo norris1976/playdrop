@@ -11,6 +11,7 @@ import {
   downloadPostcard,
   draw,
   onKeyDown,
+  pointerCancel,
   pointerDown,
   pointerMove,
   pointerUp,
@@ -62,16 +63,20 @@ export default function SkimGame() {
   }, [model]);
 
   function refresh() {
+    model.hudDirty = false;
     setHud(snapshot(model));
   }
 
+  const daily = hud.mode === "daily";
+
   return (
-    <div className="relative h-full w-full">
+    <div className="relative h-full w-full select-none">
       <canvas
         ref={canvasRef}
-        className="absolute inset-0 h-full w-full touch-none"
+        className="absolute inset-0 h-full w-full touch-none select-none"
+        style={{ touchAction: "none" }}
         role="application"
-        aria-label="SKIM stone skipping. Drag from the stone to throw. Arrow keys aim and space throws."
+        aria-label="SKIM stone skipping. Drag anywhere to aim and release to throw. Tap as the stone hits the water for a boost. Arrow keys aim, space launches and taps, escape cancels."
         onContextMenu={(event) => event.preventDefault()}
         onPointerDown={(event) => {
           pointerDown(model, event.currentTarget, event.clientX, event.clientY, event.button);
@@ -84,82 +89,108 @@ export default function SkimGame() {
           refresh();
         }}
         onPointerCancel={() => {
-          pointerUp(model);
+          pointerCancel(model);
           refresh();
         }}
       />
       <div className="pointer-events-none absolute inset-0">
-        <div className="pointer-events-auto absolute inset-x-2 top-2 z-10 flex flex-col items-center gap-2">
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <div className="mode-switch text-sm">
-              <button
-                type="button"
-                className={hud.mode === "daily" ? "bg-ink text-butter" : ""}
-                onClick={() => {
-                  replaceSkim(model, "daily");
-                  refresh();
-                }}
-              >
-                Daily
-              </button>
-              <button
-                type="button"
-                className={hud.mode === "practice" ? "bg-ink text-butter" : ""}
-                onClick={() => {
-                  replaceSkim(model, "practice");
-                  refresh();
-                }}
-              >
-                Practice
-              </button>
-            </div>
-            <p className="chip font-mono text-xs">{hud.stoneLabel}</p>
-            <p className="chip bg-lemon font-mono text-xs">{hud.scoreLabel}</p>
-            {hud.mode === "practice" && hud.showShare && hud.phase !== "results" ? (
-              <button
-                type="button"
-                className="btn btn-tiny btn-ghost"
-                onClick={() => {
-                  replaceSkim(model, "practice");
-                  refresh();
-                }}
-              >
-                New pond
-              </button>
-            ) : null}
+        <div className="pointer-events-auto flex flex-nowrap items-center justify-between gap-1.5 px-2.5 pt-2">
+          <div className="flex shrink-0 overflow-hidden rounded-full border-2 border-ink bg-paper text-xs font-extrabold leading-none shadow-[0_2px_0_#1B1530]">
+            <button
+              type="button"
+              className={`touch-manipulation px-2.5 py-1 ${daily ? "bg-ink text-butter" : ""}`}
+              aria-pressed={daily}
+              onClick={() => {
+                replaceSkim(model, "daily");
+                refresh();
+              }}
+            >
+              Daily
+            </button>
+            <button
+              type="button"
+              className={`touch-manipulation px-2.5 py-1 ${hud.mode === "practice" ? "bg-ink text-butter" : ""}`}
+              aria-pressed={hud.mode === "practice"}
+              onClick={() => {
+                replaceSkim(model, "practice");
+                refresh();
+              }}
+            >
+              Practice
+            </button>
           </div>
-          {hud.phase === "aim" && hud.lastLabel ? (
-            <p className="max-w-xs rounded-full border-2 border-ink bg-paper/95 px-3 py-1 text-center text-xs font-extrabold leading-snug">
-              {hud.lastLabel}
+          {daily ? (
+            <div
+              className="flex shrink-0 items-center gap-1 rounded-full border-2 border-ink bg-paper px-1.5 py-1 shadow-[0_2px_0_#1B1530]"
+              aria-label={hud.stoneAria}
+            >
+              {[0, 1, 2].map((index) => {
+                const filled = index < hud.completed;
+                const current = index === hud.completed && hud.phase !== "results" && hud.phase !== "settle";
+                return (
+                  <span
+                    key={index}
+                    className={`block h-2.5 w-2.5 rounded-full border-2 border-ink ${
+                      filled ? "bg-mint" : current ? "bg-lemon" : "bg-butter"
+                    }`}
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="touch-manipulation shrink-0 rounded-full border-2 border-ink bg-paper px-2.5 py-1 text-xs font-extrabold leading-none shadow-[0_2px_0_#1B1530]"
+              onClick={() => {
+                replaceSkim(model, "practice");
+                refresh();
+              }}
+            >
+              New lake
+            </button>
+          )}
+          <div className="flex shrink-0 items-center gap-1">
+            <p
+              className="rounded-full border-2 border-ink bg-paper px-1.5 py-1 font-mono text-[11px] font-bold leading-none whitespace-nowrap shadow-[0_2px_0_#1B1530]"
+              aria-label={hud.windAria}
+            >
+              {hud.windLabel}
             </p>
-          ) : null}
+            <p
+              className="rounded-full border-2 border-ink bg-lemon px-1.5 py-1 font-mono text-xs font-bold leading-none whitespace-nowrap tabular-nums shadow-[0_2px_0_#1B1530]"
+              aria-label={hud.scoreAria}
+            >
+              {hud.scoreLabel}
+            </p>
+          </div>
         </div>
-        {hud.hint ? (
-          <p className="absolute inset-x-3 bottom-3 z-10 text-center">
-            <span className="hud-hint text-sm">{hud.hint}</span>
-          </p>
-        ) : null}
         {hud.phase === "results" ? (
-          <div className="results-card pointer-events-auto absolute left-1/2 top-1/2 z-20 max-h-[min(78%,560px)] w-[min(92%,440px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-5 text-center">
-            <p className="kicker">Daily pond</p>
-            <h2 className="mt-2 font-serif text-4xl">{hud.rank}</h2>
-            <p className="mt-2 text-sm font-bold text-ink-soft">{hud.blurb}</p>
-            <p className="mt-3 font-mono text-sm font-bold">{hud.scoreLabel}</p>
-            <p className="mt-1 font-mono text-xs">{hud.bestLabel}</p>
-            <pre className="mt-4 whitespace-pre-wrap text-left font-mono text-xs leading-relaxed">{hud.share}</pre>
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
-              <ShareBar text={hud.share} onDownload={() => downloadPostcard(model)} />
-              <button
-                type="button"
-                className="btn btn-tiny"
-                onClick={() => {
-                  replaceSkim(model, "daily");
-                  refresh();
-                }}
-              >
-                Replay daily
-              </button>
-              <PlayNextLink slug="skim" />
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center p-2">
+            <div className="results-card pointer-events-auto max-h-full w-[min(94%,420px)] overflow-y-auto p-3 text-center sm:p-4">
+              <p className="kicker">Daily lake</p>
+              <h2 className="mt-1 font-serif text-3xl leading-none sm:text-4xl">{hud.rank}</h2>
+              <p className="mt-2 text-sm font-bold text-ink-soft">{hud.blurb}</p>
+              <p className="mt-2 font-mono text-sm font-bold">{hud.totalLabel}</p>
+              <p className="mt-1 font-mono text-xs">{hud.bestLabel}</p>
+              <ul className="mt-3 space-y-1 text-left font-mono text-[11px] leading-snug sm:text-xs">
+                {hud.lines.map((line, index) => (
+                  <li key={`${index}-${line}`}>{line}</li>
+                ))}
+              </ul>
+              <div className="mt-3 flex flex-wrap justify-center gap-2">
+                <ShareBar text={hud.share} onDownload={() => downloadPostcard(model)} />
+                <button
+                  type="button"
+                  className="btn btn-tiny"
+                  onClick={() => {
+                    replaceSkim(model, "daily");
+                    refresh();
+                  }}
+                >
+                  Replay daily
+                </button>
+                <PlayNextLink slug="skim" />
+              </div>
             </div>
           </div>
         ) : null}
