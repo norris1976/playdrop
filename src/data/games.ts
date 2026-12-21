@@ -71,7 +71,7 @@ export const games: GameEntry[] = [
   {
     slug: "skim",
     title: "SKIM",
-    tagline: "Pull back, let go, and count the plips across a dawn lake.",
+    tagline: "Drag anywhere, tap the splash, and skim a dawn lake.",
     weekNumber: 1,
     releaseDate: "2026-12-18",
     genre: "Stone skipping",
@@ -80,31 +80,30 @@ export const games: GameEntry[] = [
       sunset: "#FFB36B",
       water: "#148C8C",
       deep: "#0B5E66",
-      accent: "#FFE066",
+      accent: "#FFD23F",
     },
     status: "featured",
     playable: true,
     seoTitle: "SKIM — Daily stone-skipping browser game",
     seoDescription:
-      "Skip stones across a dawn lake in SKIM, a free daily browser game from PLAYDROP. Three throws, a UTC-seeded pond, and a postcard to share. No signup.",
+      "Skip stones across a dawn lake in SKIM, a free daily browser game from PLAYDROP. Drag anywhere, tap the splash, three stones on a UTC-seeded lake. No signup.",
     howToPlay: [
-      "Press on the stone and drag backward, like a slingshot. A dotted arc previews the throw: mustard means it will skip, coral means it will plunk.",
-      "Release to throw. Shallow, quick stones skip — plip, plip, plip. Steep stones sink on the first touch.",
-      "The daily pond gives you three stones. Skipping beside a buoy, a duck, or a lily pad adds a bonus.",
-      "Practice mode is an unlimited pond. It never overwrites your daily score.",
+      "Touch anywhere and drag backward. The stone pulls back on the pier while your thumb stays in open water. Mint means FLAT, lemon will skip, pink STEEP will plunk. Release to throw. A tiny drag cancels.",
+      "Stones skip on their own when the entry is low and fast. As the golden ring closes on the splash, tap: PERFECT keeps more speed and builds a combo, GOOD adds a smaller boost.",
+      "Each UTC day has its own wind, plus buoys, lily pads, a duck, and sunbeam currents. Three stones share that lake. Practice deals a new one and never overwrites the daily score.",
     ],
     dailyRules: [
-      "The pond layout is seeded from the UTC date, so every player skips the same water until 00:00 UTC.",
+      "The lake, the wind, and the seven targets are seeded from the UTC date. Everyone skips the same water until 00:00 UTC.",
       "A daily run is three stones. Your score is the sum of the three throws.",
-      "More skips are worth more than raw distance. A long single plunk scores less than a short run of plips.",
-      "You can replay the same daily pond. This device remembers your best finished run.",
-      "Bonuses count when a skip lands beside a buoy, duck, or lily pad.",
+      "Skips, timing, distance, and targets all score. A PERFECT tap builds a combo up to ×4. An untouched skip still scores, then the combo returns to ×1.",
+      "You can replay the same daily lake. This device remembers your best finished run.",
+      "Ranks run from Shore Pebble up to Myth of the Lake at 1,800 points.",
     ],
     controls: [
-      { label: "Drag and release", detail: "Aim with a slingshot pull, then let go to throw." },
-      { label: "Arrow keys", detail: "Tilt the aim and set power. The dotted arc updates live." },
-      { label: "Space", detail: "Throw the stone you aimed with the keyboard." },
-      { label: "Touch", detail: "The lake is the slingshot. Pull back anywhere and release." },
+      { label: "Drag anywhere", detail: "Pull back from where your thumb lands, then release. Dragging back to the touch cancels the throw." },
+      { label: "Tap", detail: "Tap the splash as the golden ring closes. Space or Enter does the same." },
+      { label: "Arrow keys", detail: "Up and down set the angle. Left and right set the power." },
+      { label: "Escape", detail: "Cancel the pull. A right-click cancels it too." },
     ],
     faq: [
       {
@@ -113,14 +112,14 @@ export const games: GameEntry[] = [
           "Yes. SKIM is free in the browser with no download and no account. It is the Game of the Week and part of the PLAYDROP Launch Collection, so it stays unlocked.",
       },
       {
-        question: "How does the daily pond work?",
+        question: "How does the daily lake work?",
         answer:
-          "Each UTC day builds one pond from a fixed seed. Buoys, the duck, and the lily pads sit in the same places for everyone until the next UTC midnight. You get three stones per run and can retry the same pond.",
+          "Each UTC day builds one lake from a fixed seed: the same wind, buoys, lily pads, duck, and sunbeams for everyone until the next UTC midnight. You get three stones per run and can retry that lake.",
       },
       {
         question: "What makes a stone skip?",
         answer:
-          "A shallow, fast entry skips. The dotted preview turns mustard when the throw will skip and coral when it will plunk. Later skips get harder as the stone slows.",
+          "A shallow, fast entry skips. The arc turns mint when the first hop is flat, lemon when it will still skip, and pink when it will plunk. Tap as the stone meets the water to keep more speed. Later skips get harder as the stone slows.",
       },
       {
         question: "What is the postcard?",

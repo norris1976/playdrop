@@ -46,6 +46,15 @@ function noise(ctx: AudioContext, duration: number, gain: number, frequency: num
 
 const MUTE_KEY = "playdrop-muted";
 
+/** C D E G A, then the next octave — skips climb instead of sagging. */
+const PENTATONIC = [523.25, 587.33, 659.25, 783.99, 880];
+
+function pentatonic(skip: number): number {
+  const index = Math.max(0, Math.floor(skip) - 1);
+  const octave = Math.floor(index / PENTATONIC.length);
+  return PENTATONIC[index % PENTATONIC.length]! * 2 ** Math.min(octave, 3);
+}
+
 class Sfx {
   private ctx: AudioContext | null = null;
   private failed = false;
@@ -108,20 +117,73 @@ class Sfx {
     }
   }
 
-  plip(skip: number) {
+  plip(skip: number, quality: "auto" | "good" | "perfect" = "auto") {
     if (this.blocked()) return;
     const ctx = this.context();
     if (!ctx) return;
-    const freq = Math.max(280, 920 - skip * 70);
-    tone(ctx, freq, 0.09, "sine", 0.06, freq * 0.7);
+    const freq = pentatonic(skip);
+    const perfect = quality === "perfect";
+    tone(ctx, freq, perfect ? 0.14 : 0.09, "sine", perfect ? 0.07 : quality === "good" ? 0.06 : 0.05);
+    if (quality === "good") tone(ctx, freq * 1.5, 0.1, "triangle", 0.02);
+    if (perfect) {
+      tone(ctx, freq * 1.5, 0.16, "triangle", 0.024);
+      tone(ctx, freq * 2, 0.2, "sine", 0.03);
+    }
+  }
+
+  /** Slingshot release. */
+  thwip() {
+    if (this.blocked()) return;
+    const ctx = this.context();
+    if (!ctx) return;
+    noise(ctx, 0.08, 0.045, 2100);
+    tone(ctx, 460, 0.09, "triangle", 0.04, 160);
+  }
+
+  /** Candy-striped buoy bell. */
+  buoy() {
+    if (this.blocked()) return;
+    const ctx = this.context();
+    if (!ctx) return;
+    tone(ctx, 988, 0.18, "sine", 0.05);
+    tone(ctx, 1480, 0.22, "triangle", 0.026);
+    tone(ctx, 1976, 0.16, "sine", 0.014);
+  }
+
+  /** Lily-pad boing. The skip's plip plays alongside it. */
+  lily() {
+    if (this.blocked()) return;
+    const ctx = this.context();
+    if (!ctx) return;
+    tone(ctx, 196, 0.13, "sine", 0.06, 540);
+  }
+
+  /** Arcade duck. */
+  duck() {
+    if (this.blocked()) return;
+    const ctx = this.context();
+    if (!ctx) return;
+    tone(ctx, 760, 0.07, "square", 0.026, 500);
+    tone(ctx, 490, 0.12, "triangle", 0.04, 280);
+  }
+
+  /** Sunbeam whoosh. */
+  gust() {
+    if (this.blocked()) return;
+    const ctx = this.context();
+    if (!ctx) return;
+    noise(ctx, 0.22, 0.055, 1500);
+    tone(ctx, 620, 0.14, "sine", 0.03, 1040);
   }
 
   plunk() {
     if (this.blocked()) return;
     const ctx = this.context();
     if (!ctx) return;
-    tone(ctx, 140, 0.22, "sine", 0.07, 70);
-    noise(ctx, 0.18, 0.05, 240);
+    tone(ctx, 168, 0.28, "sine", 0.08, 52);
+    tone(ctx, 86, 0.36, "triangle", 0.04, 40);
+    noise(ctx, 0.22, 0.06, 280);
+    tone(ctx, 480, 0.12, "sine", 0.018, 720);
   }
 
   slice() {
