@@ -194,6 +194,19 @@ a.ink-card:active {
   font-size: 0.95rem;
 }
 
+/* Compact night-signal controls. Unlayered .btn padding would otherwise beat utilities. */
+.signal-controls > .btn {
+  padding: 0.375rem 0.625rem;
+  font-size: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .signal-controls > .btn {
+    padding-inline: 0.875rem;
+    font-size: 0.875rem;
+  }
+}
+
 .play-now {
   height: 64px;
   font-size: 1.65rem;
