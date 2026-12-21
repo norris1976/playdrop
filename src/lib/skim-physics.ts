@@ -10,15 +10,15 @@ export const SHORE_X = 64;
 export const LAUNCH_X = 0;
 export const LAUNCH_Y = -44;
 
-export const GRAVITY = 1280;
+export const GRAVITY = 920;
 export const STEP_DT = 1 / 120;
 export const MIN_PULL = 16;
 export const MAX_PULL = 135;
-export const MIN_SPEED = 360;
-export const MAX_SPEED = 1180;
+export const MIN_SPEED = 460;
+export const MAX_SPEED = 1480;
 export const MIN_ANGLE = (-12 * Math.PI) / 180;
 export const MAX_ANGLE = (58 * Math.PI) / 180;
-export const MAX_SKIPS = 16;
+export const MAX_SKIPS = 20;
 export const PX_PER_METER = 72;
 /** Horizontal acceleration per unit of wind (−14…+14) while the stone is airborne. */
 export const WIND_ACCEL = 14;
@@ -113,8 +113,8 @@ export function createLake(seed: number): { wind: number; targets: LakeTarget[] 
   while (gustAt.size < gustCount) gustAt.add(Math.floor(rand() * 7));
   for (const index of gustAt) kinds[index] = "gust";
 
-  const start = 300;
-  const end = 2900;
+  const start = 340;
+  const end = 4200;
   const targets: LakeTarget[] = [];
   for (let i = 0; i < 7; i++) {
     const band0 = start + ((end - start) * i) / 7;
@@ -170,10 +170,10 @@ export function classifyEntry(
 ): { canSkip: boolean; incidence: number; speed: number } {
   const speed = Math.hypot(vx, vy);
   const incidence = Math.atan2(vy, Math.max(80, vx));
-  const maxAngle = Math.max(0.32, 0.72 - skips * 0.028);
-  const minSpeed = 210 + skips * 24;
+  const maxAngle = Math.max(0.38, 0.8 - skips * 0.022);
+  const minSpeed = 160 + skips * 16;
   const canSkip =
-    x >= SHORE_X && vx > 110 && incidence < maxAngle && speed > minSpeed && skips < MAX_SKIPS;
+    x >= SHORE_X && vx > 85 && incidence < maxAngle && speed > minSpeed && skips < MAX_SKIPS;
   return { canSkip, incidence, speed };
 }
 
@@ -204,29 +204,26 @@ export function stepStone(stone: Stone, dt: number, wind: number, quality: SkipQ
   const incomingVy = stone.vy;
   stone.skips += 1;
   if (quality === "perfect") {
-    stone.vx *= 0.9;
-    stone.vy = -Math.max(Math.abs(incomingVy) * 0.86, 58);
+    stone.vx *= 0.95;
+    stone.vy = -Math.max(Math.abs(incomingVy) * 0.91, 90);
   } else if (quality === "good") {
-    stone.vx *= 0.83;
-    stone.vy = -Math.abs(incomingVy) * 0.8;
+    stone.vx *= 0.9;
+    stone.vy = -Math.max(Math.abs(incomingVy) * 0.86, 76);
   } else {
-    stone.vx *= 0.77;
-    stone.vy = -Math.abs(incomingVy) * 0.74;
+    stone.vx *= 0.85;
+    stone.vy = -Math.max(Math.abs(incomingVy) * 0.8, 62);
   }
   stone.y = -0.45;
   return { kind: "skip", x, incidence: info.incidence, speed: info.speed, skip: stone.skips };
 }
 
 /**
- * Lily spring (+18% upward) and sunbeam surge (+120 px/s).
- * An untouched skip still scores the target. The kinetic boost is reserved
- * for a Good or Perfect tap — otherwise three untimed pulls ride the same
- * gust into Myth of the Lake.
+ * Lily pads spring the stone up. Sunbeam currents surge it forward.
+ * The kick always lands, including an untouched skip. A timed tap kicks harder.
  */
 export function applyTargetBoost(stone: Stone, kind: TargetKind, quality: SkipQuality) {
-  if (quality === "auto") return;
-  if (kind === "lily") stone.vy *= 1.18;
-  if (kind === "gust") stone.vx += 120;
+  if (kind === "lily") stone.vy *= quality === "auto" ? 1.15 : 1.22;
+  if (kind === "gust") stone.vx += quality === "auto" ? 120 : 175;
 }
 
 export function predictEntry(
@@ -292,7 +289,7 @@ export function simulateThrow(vx0: number, vy0: number, targets: TargetSpec[] = 
   const claimed = new Set<number>();
   let t = 0;
   let plunked = false;
-  const limit = Math.ceil(12 / STEP_DT);
+  const limit = Math.ceil(24 / STEP_DT);
 
   for (let i = 0; i < limit; i++) {
     const impact = stepStone(stone, STEP_DT, wind, "auto");
@@ -361,16 +358,19 @@ export function scoreRun(input: {
 }
 
 export function rankFor(points: number): { name: string; blurb: string } {
-  if (points >= 1800) {
+  // Tuned for the longer skim: three untapped throws land on Stone Dancer or
+  // Lake Legend. Myth stays above that passive ceiling and opens up once
+  // PERFECT taps actually chain.
+  if (points >= 8600) {
     return { name: "Myth of the Lake", blurb: "The water refused to let it sink." };
   }
-  if (points >= 1200) {
+  if (points >= 3400) {
     return { name: "Lake Legend", blurb: "Golden wakes all the way to the pines." };
   }
-  if (points >= 700) {
+  if (points >= 1600) {
     return { name: "Stone Dancer", blurb: "You found the lake's rhythm." };
   }
-  if (points >= 300) {
+  if (points >= 500) {
     return { name: "Skipper", blurb: "Clean plips. Tap on splash to chain further." };
   }
   return { name: "Shore Pebble", blurb: "Warm-up splash. Keep it low and fast." };

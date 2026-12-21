@@ -42,6 +42,9 @@ const WATER = "#148C8C";
 const DEEP = "#0B5E66";
 const WOOD = "#E2A45A";
 const WOOD_DARK = "#A86B3C";
+const SETTLE_HOLD = 2.6;
+const SETTLE_GRACE = 0.35;
+const CARD_FADE = 0.15;
 
 type Target = LakeTarget & { hit: boolean; anim: number };
 
@@ -53,6 +56,17 @@ type ThrowRecord = {
   points: number;
   qualities: SkipQuality[];
   targetHit: boolean;
+};
+
+export type ThrowSummary = {
+  stoneIndex: number;
+  totalStones: number;
+  skips: number;
+  meters: number;
+  points: number;
+  perfects: number;
+  targetsHit: number;
+  isNewBest: boolean;
 };
 
 type Drop = {
@@ -85,6 +99,7 @@ type Flight = {
   targetPoints: number;
   qualities: SkipQuality[];
   targetHit: boolean;
+  targetsHit: number;
   spin: number;
   gold: number;
   hitstop: number;
@@ -134,7 +149,8 @@ export type SkimModel = {
   best: number;
   bestMeters: number;
   settle: number;
-  toast: string | null;
+  settleElapsed: number;
+  summary: ThrowSummary | null;
   introduced: boolean;
   tappedOnce: boolean;
   hudDirty: boolean;
@@ -193,7 +209,8 @@ export function createSkim(mode: SkimMode = "daily"): SkimModel {
     best: readNumber(bestKey) ?? 0,
     bestMeters: 0,
     settle: 0,
-    toast: null,
+    settleElapsed: 0,
+    summary: null,
     introduced: false,
     tappedOnce: false,
     hudDirty: true,
@@ -335,6 +352,7 @@ function beginFlight(model: SkimModel, velocity: { vx: number; vy: number }) {
     targetPoints: 0,
     qualities: [],
     targetHit: false,
+    targetsHit: 0,
     spin: 0,
     gold: 0,
     hitstop: 0,
@@ -342,14 +360,14 @@ function beginFlight(model: SkimModel, velocity: { vx: number; vy: number }) {
     trail: [{ x: LAUNCH_X, y: LAUNCH_Y }],
   };
   model.phase = "flight";
-  model.toast = null;
+  model.summary = null;
   model.hudDirty = true;
   sfx.thwip();
 }
 
 function finishDaily(model: SkimModel) {
   model.phase = "results";
-  model.toast = null;
+  model.summary = null;
   const total = totalPoints(model);
   if (total >= model.best) {
     model.best = total;
@@ -379,16 +397,45 @@ function commitThrow(model: SkimModel) {
     qualities: flight.qualities.slice(),
     targetHit: flight.targetHit,
   };
+  const priorBest = model.throws.reduce((best, item) => Math.max(best, item.points), 0);
+  const isNewBest = model.throws.length > 0 && record.points > priorBest;
   model.throws.push(record);
   model.bestMeters = Math.max(model.bestMeters, meters);
-  model.toast = `${record.skips} ${record.skips === 1 ? "SKIP" : "SKIPS"} · ${record.perfects} PERFECT · ${meters.toFixed(1)}m · +${record.points.toLocaleString("en-US")} pts`;
+  model.summary = {
+    stoneIndex: model.throws.length,
+    totalStones: model.mode === "daily" ? 3 : 0,
+    skips: record.skips,
+    meters,
+    points: record.points,
+    perfects: record.perfects,
+    targetsHit: flight.targetsHit,
+    isNewBest,
+  };
   if (model.mode === "practice" && record.points >= model.best) {
     model.best = record.points;
     writeNumber("playdrop-skim-practice", record.points);
   }
   model.phase = "settle";
-  model.settle = 0.75;
+  model.settle = SETTLE_HOLD;
+  model.settleElapsed = 0;
   model.hudDirty = true;
+}
+
+function finishSettle(model: SkimModel) {
+  if (model.phase !== "settle") return;
+  if (model.mode === "daily" && model.throws.length >= 3) finishDaily(model);
+  else {
+    model.phase = "aim";
+    model.flight = null;
+    model.summary = null;
+    resetTargets(model);
+    model.hudDirty = true;
+  }
+}
+
+function skipSettle(model: SkimModel) {
+  if (model.phase !== "settle" || model.settleElapsed < SETTLE_GRACE) return;
+  finishSettle(model);
 }
 
 function pushFloater(model: SkimModel, floater: Floater) {
@@ -444,6 +491,7 @@ function onSkip(model: SkimModel, x: number, skip: number, quality: SkipQuality)
     target.hit = true;
     target.anim = 0.001;
     flight.targetHit = true;
+    flight.targetsHit += 1;
     const awarded = target.points * flight.combo;
     flight.targetPoints += awarded;
     applyTargetBoost(flight.stone, target.kind, quality);
@@ -627,17 +675,9 @@ export function tick(model: SkimModel, dt: number) {
   }
 
   if (model.phase === "settle") {
-    model.settle -= step;
-    if (model.settle <= 0) {
-      if (model.mode === "daily" && model.throws.length >= 3) finishDaily(model);
-      else {
-        model.phase = "aim";
-        model.flight = null;
-        model.toast = null;
-        resetTargets(model);
-        model.hudDirty = true;
-      }
-    }
+    model.settleElapsed += step;
+    model.settle = Math.max(0, model.settle - step);
+    if (model.settle <= 0) finishSettle(model);
   }
 }
 
@@ -655,6 +695,10 @@ export function pointerDown(
   }
   if (button !== 0) return;
   sfx.unlock();
+  if (model.phase === "settle") {
+    skipSettle(model);
+    return;
+  }
   if (model.phase === "flight") {
     registerTap(model);
     return;
@@ -704,7 +748,18 @@ export function pointerUp(model: SkimModel) {
 }
 
 export function onKeyDown(model: SkimModel, event: KeyboardEvent) {
-  if (model.phase === "results" || model.phase === "settle") return;
+  const confirm = event.code === "Space" || event.code === "Enter";
+  if (confirm) {
+    const target = event.target;
+    const interactive = target instanceof Element && target.closest("button, a, input, textarea, select");
+    // Settle sits over the mode buttons. Space must dismiss the card, not click them or scroll the page.
+    if (model.phase === "settle" || !interactive) event.preventDefault();
+  }
+  if (model.phase === "settle") {
+    if (confirm && !event.repeat) skipSettle(model);
+    return;
+  }
+  if (model.phase === "results") return;
   if (event.code.startsWith("Arrow")) {
     event.preventDefault();
     if (model.phase !== "aim") return;
@@ -1557,29 +1612,191 @@ function drawCoach(model: SkimModel, ctx: CanvasRenderingContext2D, w: number, h
     ctx.restore();
   }
 
-  if (model.phase === "settle" && model.toast) {
-    drawToast(ctx, model.toast, w, h);
+  if (model.phase === "settle" && model.summary) {
+    drawThrowSummary(model, ctx, w, h);
   }
 }
 
-function drawToast(ctx: CanvasRenderingContext2D, text: string, w: number, h: number) {
-  ctx.font = uiFont(800, 13);
-  const parts = text.split(" · ");
-  const lines = ctx.measureText(text).width > w - 36 ? [parts.slice(0, 2).join(" · "), parts.slice(2).join(" · ")] : [text];
-  const widest = Math.max(...lines.map((line) => ctx.measureText(line).width));
-  const boxW = Math.min(w - 20, widest + 28);
-  const boxH = 16 + lines.length * 18;
+function drawThrowSummary(model: SkimModel, ctx: CanvasRenderingContext2D, w: number, h: number) {
+  const summary = model.summary;
+  if (!summary) return;
+  const fade = Math.min(1, model.settleElapsed / CARD_FADE);
+  if (fade <= 0) return;
+
+  const boxW = Math.min(w - 28, 320);
+  const padX = 16;
+  const inner = boxW - padX * 2;
+  const chips = summaryChips(summary);
+  ctx.font = uiFont(800, 14);
+  const chipH = 24;
+  const chipGap = 6;
+  const chipWidths = chips.map((chip) => Math.min(inner, ctx.measureText(chip.text).width + 16));
+  const chipRows = packChipRows(chipWidths, inner, chipGap);
+  const secondaryH = chipRows.length * chipH + Math.max(0, chipRows.length - 1) * chipGap;
+
+  const boxH = 14 + 22 + 8 + 34 + 10 + secondaryH + 8 + 16 + 18;
   const x = (w - boxW) / 2;
-  const y = Math.max(52, h * 0.22);
-  ctx.fillStyle = "rgba(255, 243, 214, 0.96)";
+  const y = Math.max(64, h * 0.17);
+  const remain = Math.max(0, model.settle) / SETTLE_HOLD;
+
+  ctx.save();
+  ctx.globalAlpha = fade;
+  ctx.fillStyle = INK;
+  roundRect(ctx, x + 5, y + 5, boxW, boxH, 18);
+  ctx.fill();
+  ctx.fillStyle = BUTTER;
   ctx.strokeStyle = INK;
   ctx.lineWidth = 3;
-  roundRect(ctx, x, y, boxW, boxH, 14);
+  roundRect(ctx, x, y, boxW, boxH, 18);
   ctx.fill();
   ctx.stroke();
-  lines.forEach((line, index) => {
-    paintText(ctx, line, w / 2, y + 16 + index * 18, INK, 13);
+
+  const eyebrow = summary.isNewBest
+    ? "★ NEW BEST THROW!"
+    : summary.totalStones > 0
+      ? `STONE ${summary.stoneIndex} OF ${summary.totalStones}`
+      : `STONE ${summary.stoneIndex}`;
+  ctx.font = uiFont(800, 11);
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  if (summary.isNewBest) {
+    const badgeW = Math.min(inner, ctx.measureText(eyebrow).width + 16);
+    const badgeH = 20;
+    const badgeX = x + (boxW - badgeW) / 2;
+    const badgeY = y + 13;
+    ctx.fillStyle = LEMON;
+    ctx.lineWidth = 2;
+    roundRect(ctx, badgeX, badgeY, badgeW, badgeH, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.fillText(eyebrow, x + boxW / 2, badgeY + badgeH / 2 + 0.5);
+  } else {
+    ctx.fillStyle = INK;
+    ctx.fillText(eyebrow, x + boxW / 2, y + 24);
+  }
+
+  const heroY = y + 14 + 22 + 8 + 16;
+  drawHeroStats(ctx, summary, x + boxW / 2, heroY, inner);
+
+  let rowY = heroY + 26;
+  for (const row of chipRows) {
+    const rowW = row.reduce((sum, index) => sum + chipWidths[index]!, 0) + chipGap * Math.max(0, row.length - 1);
+    let cursor = x + (boxW - rowW) / 2;
+    for (const index of row) {
+      const chip = chips[index];
+      const width = chipWidths[index];
+      if (!chip || width === undefined) continue;
+      drawChip(ctx, chip, cursor, rowY, width, chipH);
+      cursor += width + chipGap;
+    }
+    rowY += chipH + chipGap;
+  }
+
+  const hintT = model.settleElapsed <= SETTLE_GRACE ? 0 : Math.min(1, (model.settleElapsed - SETTLE_GRACE) / 0.2);
+  if (hintT > 0) {
+    ctx.globalAlpha = fade * hintT;
+    ctx.font = uiFont(700, 11);
+    ctx.fillStyle = "rgba(27, 21, 48, 0.58)";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("Tap anywhere to continue", x + boxW / 2, y + boxH - 24);
+    ctx.globalAlpha = fade;
+  }
+
+  const barX = x + 14;
+  const barY = y + boxH - 11;
+  const barW = boxW - 28;
+  ctx.fillStyle = "rgba(27, 21, 48, 0.14)";
+  roundRect(ctx, barX, barY, barW, 4, 2);
+  ctx.fill();
+  const fillW = barW * remain;
+  if (fillW > 1) {
+    ctx.fillStyle = WATER;
+    roundRect(ctx, barX, barY, fillW, 4, 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function packChipRows(widths: number[], max: number, gap: number): number[][] {
+  const rows: number[][] = [];
+  let row: number[] = [];
+  let used = 0;
+  widths.forEach((width, index) => {
+    const next = row.length === 0 ? width : used + gap + width;
+    if (row.length > 0 && next > max) {
+      rows.push(row);
+      row = [index];
+      used = width;
+      return;
+    }
+    row.push(index);
+    used = next;
   });
+  if (row.length > 0) rows.push(row);
+  return rows;
+}
+
+function summaryChips(summary: ThrowSummary): { text: string; fill: string }[] {
+  const chips = [{ text: `+${summary.points.toLocaleString("en-US")} pts`, fill: LEMON }];
+  if (summary.perfects > 0) chips.push({ text: `✨ ${summary.perfects} PERFECT`, fill: MINT });
+  if (summary.targetsHit > 0) {
+    const label = summary.targetsHit === 1 ? "TARGET" : "TARGETS";
+    chips.push({ text: `🎯 ${summary.targetsHit} ${label}`, fill: SKY });
+  }
+  return chips;
+}
+
+function drawChip(
+  ctx: CanvasRenderingContext2D,
+  chip: { text: string; fill: string },
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+) {
+  ctx.fillStyle = chip.fill;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 2;
+  roundRect(ctx, x, y, width, height, 12);
+  ctx.fill();
+  ctx.stroke();
+  ctx.font = uiFont(800, 14);
+  ctx.fillStyle = INK;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(chip.text, x + width / 2, y + height / 2 + 0.5);
+}
+
+function drawHeroStats(ctx: CanvasRenderingContext2D, summary: ThrowSummary, cx: number, cy: number, inner: number) {
+  const left = `${summary.meters.toFixed(1)}m`;
+  const right = summary.skips === 0 ? "PLUNK!" : `${summary.skips} ${summary.skips === 1 ? "SKIP" : "SKIPS"}`;
+  let size = 26;
+  const gap = 14;
+  const dot = 5;
+  let leftW = 0;
+  let rightW = 0;
+  const fit = () => {
+    ctx.font = uiFont(800, size, true);
+    leftW = ctx.measureText(left).width;
+    rightW = ctx.measureText(right).width;
+    return leftW + rightW + gap * 2 + dot;
+  };
+  while (fit() > inner && size > 18) size -= 1;
+  fit();
+  const group = leftW + gap * 2 + dot + rightW;
+  const start = cx - group / 2;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = INK;
+  ctx.fillText(left, start + leftW / 2, cy);
+  ctx.fillStyle = INK;
+  ctx.beginPath();
+  ctx.arc(start + leftW + gap + dot / 2, cy, dot / 2, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = summary.skips === 0 ? DROP : WATER;
+  ctx.fillText(right, start + leftW + gap * 2 + dot + rightW / 2, cy);
 }
 
 function roundRect(
