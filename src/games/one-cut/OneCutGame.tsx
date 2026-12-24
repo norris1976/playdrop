@@ -1,8 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { DailyProgressStrip } from "@/components/daily-progress-strip";
 import { PlayNextLink } from "@/components/play-next-link";
+import { PostcardActions } from "@/components/postcard-actions";
 import { fitCanvas } from "@/lib/canvas";
+import { dailyIndex, utcDateKey } from "@/lib/daily";
+import { type PostcardSpec, canonicalPostcardHost, sharePostcardImage } from "@/lib/postcard";
+import { readDailyProgress } from "@/lib/progress";
 import {
   type OneHud,
   type OneModel,
@@ -101,7 +106,25 @@ export default function OneCutGame() {
     }
   }
 
+  function postcardSpec(): PostcardSpec {
+    const dateKey = utcDateKey();
+    const progress = readDailyProgress(dateKey);
+    return {
+      kicker: hud.mode === "daily" ? `Daily #${dailyIndex(dateKey)}` : "Practice set",
+      title: "ONE CUT",
+      subtitle: hud.shareTitle,
+      score: hud.totalLabel,
+      detail: hud.shareBest || hud.bestLabel,
+      visual: [hud.shareIcons],
+      streak: progress.streak,
+      url: `${canonicalPostcardHost()}/games/one-cut`,
+      filename: `playdrop-one-cut-${dateKey}.png`,
+    };
+  }
+
   async function shareScore() {
+    const imageResult = await sharePostcardImage(postcardSpec(), hud.share, "none");
+    if (imageResult === "shared" || imageResult === "cancelled") return;
     try {
       if (navigator.share) {
         await navigator.share({ text: hud.share });
@@ -200,7 +223,7 @@ export default function OneCutGame() {
           </div>
         ) : null}
         {hud.phase === "summary" ? (
-          <div className="results-card pointer-events-auto absolute left-1/2 top-1/2 z-20 max-h-[min(78%,560px)] w-[min(92%,440px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-5 text-center">
+          <div className="results-card pointer-events-auto absolute left-1/2 top-1/2 z-20 max-h-[min(86%,640px)] w-[min(92%,440px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-5 text-center">
             <p className="kicker">{hud.mode === "daily" ? "Daily cut" : "Practice set"}</p>
             <h2 className="mt-2 font-serif text-5xl">{hud.totalLabel}</h2>
             <p className="mt-2 font-mono text-xs">{hud.bestLabel}</p>
@@ -209,6 +232,7 @@ export default function OneCutGame() {
               <button type="button" className="btn w-full max-w-[240px]" onClick={() => void shareScore()}>
                 Share
               </button>
+              <PostcardActions spec={postcardSpec()} shareText={hud.share} />
               <div className="flex flex-wrap justify-center gap-2">
                 <button type="button" className="btn btn-tiny btn-ghost" onClick={() => void copyShare()}>
                   Copy
@@ -223,7 +247,7 @@ export default function OneCutGame() {
                 >
                   {hud.mode === "daily" ? "Replay daily" : "New set"}
                 </button>
-                <PlayNextLink slug="one-cut" />
+                {hud.mode === "practice" ? <PlayNextLink slug="one-cut" /> : null}
               </div>
               {shareNote ? (
                 <span className="text-xs font-semibold" role="status">
@@ -231,6 +255,7 @@ export default function OneCutGame() {
                 </span>
               ) : null}
             </div>
+            {hud.mode === "daily" ? <DailyProgressStrip currentSlug="one-cut" /> : null}
           </div>
         ) : null}
       </div>

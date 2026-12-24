@@ -12,6 +12,7 @@ import {
   splitPolygon,
   squareEmoji,
 } from "@/lib/geometry";
+import { recordDailyCompletion } from "@/lib/progress";
 import { SITE_URL } from "@/lib/site";
 import { readNumber, writeNumber } from "@/lib/storage";
 
@@ -362,6 +363,7 @@ export function nextShape(model: OneModel) {
       model.best = score;
       writeNumber(key, score);
     }
+    if (model.mode === "daily") recordDailyCompletion("one-cut", model.dateKey);
   } else {
     model.index += 1;
     model.phase = "ready";

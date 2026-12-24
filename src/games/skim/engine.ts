@@ -27,6 +27,7 @@ import {
   type SkipQuality,
   type Stone,
 } from "@/lib/skim-physics";
+import { recordDailyCompletion } from "@/lib/progress";
 import { readNumber, writeNumber } from "@/lib/storage";
 
 export type SkimMode = "daily" | "practice";
@@ -373,6 +374,7 @@ function finishDaily(model: SkimModel) {
     model.best = total;
     writeNumber(`playdrop-skim-${model.dateKey}`, total);
   }
+  recordDailyCompletion("skim", model.dateKey);
   model.hudDirty = true;
 }
 

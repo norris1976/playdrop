@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { noteDailyPlay, readStreak, todayPlayedCount } from "@/lib/progress";
+import { noteDailyPlay, readDailyProgress } from "@/lib/progress";
 
 export function LineupStatus() {
   const [played, setPlayed] = useState<number | null>(null);
@@ -9,11 +9,12 @@ export function LineupStatus() {
   const [streak, setStreak] = useState(0);
 
   useEffect(() => {
-    const count = todayPlayedCount();
-    if (count.played > 0) noteDailyPlay();
-    setPlayed(count.played);
-    setTotal(count.total);
-    setStreak(readStreak());
+    const progress = readDailyProgress();
+    if (progress.playedToday.length > 0) noteDailyPlay();
+    const next = readDailyProgress();
+    setPlayed(next.playedToday.length);
+    setTotal(3);
+    setStreak(next.streak);
   }, []);
 
   return (

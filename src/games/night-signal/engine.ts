@@ -1,6 +1,7 @@
 import { sfx } from "@/lib/audio";
 import { motionScale, uiFont } from "@/lib/canvas";
 import { dailyIndex, utcDateKey } from "@/lib/daily";
+import { recordDailyCompletion } from "@/lib/progress";
 import { SITE_URL } from "@/lib/site";
 import {
   type BeamSeg,
@@ -436,6 +437,7 @@ export function rotate(model: SignalModel, index: number): boolean {
         model.best = moves;
         writeNumber(key, moves);
       }
+      if (model.mode === "daily") recordDailyCompletion("night-signal", model.dateKey);
     }
   } else {
     model.message = "";
