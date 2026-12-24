@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PlayNextLink } from "@/components/play-next-link";
-import { ShareBar } from "@/components/share-bar";
 import { fitCanvas } from "@/lib/canvas";
 import {
   type OneHud,
@@ -10,6 +9,7 @@ import {
   createOne,
   draw,
   nextShape,
+  pointerCancel,
   pointerDown,
   pointerMove,
   pointerUp,
@@ -18,12 +18,43 @@ import {
   tick,
 } from "@/games/one-cut/engine";
 
+function SharePreview({ hud }: { hud: OneHud }) {
+  const squares = [...hud.shareIcons.replace(/^✂️/, "")];
+  const urlParts = hud.shareUrl.split(/(?<=\/)/);
+  return (
+    <div className="mt-4 rounded-2xl border-2 border-ink bg-butter px-3 py-3 text-center">
+      <p className="font-mono text-xs font-bold leading-snug">{hud.shareTitle}</p>
+      <div className="mt-2 flex flex-wrap items-center justify-center gap-1.5" aria-hidden>
+        <span className="text-xl leading-none">✂️</span>
+        {squares.map((square, index) => (
+          <span
+            key={`${index}-${square}`}
+            className="grid h-8 w-8 place-items-center rounded-lg border-2 border-ink bg-paper text-lg leading-none shadow-[0_2px_0_#1B1530]"
+          >
+            {square}
+          </span>
+        ))}
+      </div>
+      {hud.shareBest ? <p className="mt-2 font-mono text-xs font-bold">{hud.shareBest}</p> : null}
+      <p className="mt-2 font-mono text-[11px] leading-snug text-ink-soft">
+        {urlParts.map((part, index) => (
+          <span key={`${index}-${part}`}>
+            {part}
+            {index < urlParts.length - 1 ? <wbr /> : null}
+          </span>
+        ))}
+      </p>
+    </div>
+  );
+}
+
 export default function OneCutGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const modelRef = useRef<OneModel | null>(null);
   if (!modelRef.current) modelRef.current = createOne("daily");
   const model = modelRef.current;
   const [hud, setHud] = useState<OneHud>(() => snapshot(model));
+  const [shareNote, setShareNote] = useState<string | null>(null);
 
   useEffect(() => {
     let frame = 0;
@@ -56,6 +87,32 @@ export default function OneCutGame() {
     return { x: event.clientX - rect.left, y: event.clientY - rect.top };
   }
 
+  function note(message: string) {
+    setShareNote(message);
+    window.setTimeout(() => setShareNote(null), 1600);
+  }
+
+  async function copyShare() {
+    try {
+      await navigator.clipboard.writeText(hud.share);
+      note("Copied");
+    } catch {
+      note("Copy blocked");
+    }
+  }
+
+  async function shareScore() {
+    try {
+      if (navigator.share) {
+        await navigator.share({ text: hud.share });
+        return;
+      }
+    } catch {
+      return;
+    }
+    await copyShare();
+  }
+
   return (
     <div className="relative h-full w-full bg-[#FFF1DC]">
       <canvas
@@ -78,7 +135,7 @@ export default function OneCutGame() {
           refresh();
         }}
         onPointerCancel={() => {
-          pointerUp(model);
+          pointerCancel(model);
           refresh();
         }}
       />
@@ -129,9 +186,7 @@ export default function OneCutGame() {
             <p className="font-serif text-4xl">
               {hud.west} / {hud.east}
             </p>
-            <p className="mt-1 font-mono text-xs font-bold">
-              {hud.accuracy} {hud.perfect ? "PERFECT" : hud.label}
-            </p>
+            <p className="mt-1 font-mono text-xs font-bold">{hud.resultLabel}</p>
             <button
               type="button"
               className="btn btn-tiny mt-3"
@@ -149,20 +204,32 @@ export default function OneCutGame() {
             <p className="kicker">{hud.mode === "daily" ? "Daily cut" : "Practice set"}</p>
             <h2 className="mt-2 font-serif text-5xl">{hud.totalLabel}</h2>
             <p className="mt-2 font-mono text-xs">{hud.bestLabel}</p>
-            <pre className="mt-4 whitespace-pre-wrap text-left font-mono text-xs leading-relaxed">{hud.share}</pre>
-            <div className="mt-4 flex flex-wrap justify-center gap-2">
-              <ShareBar text={hud.share} />
-              <button
-                type="button"
-                className="btn btn-tiny"
-                onClick={() => {
-                  replaceOne(model, hud.mode);
-                  refresh();
-                }}
-              >
-                {hud.mode === "daily" ? "Replay daily" : "New set"}
+            <SharePreview hud={hud} />
+            <div className="mt-4 flex flex-col items-center gap-2">
+              <button type="button" className="btn w-full max-w-[240px]" onClick={() => void shareScore()}>
+                Share
               </button>
-              <PlayNextLink slug="one-cut" />
+              <div className="flex flex-wrap justify-center gap-2">
+                <button type="button" className="btn btn-tiny btn-ghost" onClick={() => void copyShare()}>
+                  Copy
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-tiny btn-ghost"
+                  onClick={() => {
+                    replaceOne(model, hud.mode);
+                    refresh();
+                  }}
+                >
+                  {hud.mode === "daily" ? "Replay daily" : "New set"}
+                </button>
+                <PlayNextLink slug="one-cut" />
+              </div>
+              {shareNote ? (
+                <span className="text-xs font-semibold" role="status">
+                  {shareNote}
+                </span>
+              ) : null}
             </div>
           </div>
         ) : null}
