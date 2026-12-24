@@ -61,6 +61,8 @@ export type GameCardData = {
 export type GameEntry = GameCardData & {
   seoTitle: string;
   seoDescription: string;
+  /** ISO date of the last rules or copy update. Sitemap falls back to `releaseDate`. */
+  updatedDate?: string;
   howToPlay: string[];
   dailyRules: string[];
   controls: { label: string; detail: string }[];
@@ -84,20 +86,22 @@ export const games: GameEntry[] = [
     },
     status: "featured",
     playable: true,
+    updatedDate: "2026-12-21",
     seoTitle: "SKIM — Daily stone-skipping browser game",
     seoDescription:
       "Skip stones across a dawn lake in SKIM, a free daily browser game from PLAYDROP. Drag anywhere, tap the splash, three stones on a UTC-seeded lake. No signup.",
     howToPlay: [
       "Touch anywhere and drag backward. The stone pulls back on the pier while your thumb stays in open water. Mint means FLAT, lemon will skip, pink STEEP will plunk. Release to throw. A tiny drag cancels.",
-      "Stones skip on their own when the entry is low and fast. As the golden ring closes on the splash, tap: PERFECT keeps more speed and builds a combo, GOOD adds a smaller boost.",
+      "Stones skip on their own when the entry is low and fast. A well-thrown stone can take a longer skim across the lake. As the golden ring closes on the splash, tap: PERFECT keeps more speed and builds a combo, GOOD adds a smaller boost.",
       "Each UTC day has its own wind, plus buoys, lily pads, a duck, and sunbeam currents. Three stones share that lake. Practice deals a new one and never overwrites the daily score.",
+      "After each throw a summary card shows skips, distance, points, and PERFECT taps. Tap anywhere to continue.",
     ],
     dailyRules: [
       "The lake, the wind, and the seven targets are seeded from the UTC date. Everyone skips the same water until 00:00 UTC.",
       "A daily run is three stones. Your score is the sum of the three throws.",
       "Skips, timing, distance, and targets all score. A PERFECT tap builds a combo up to ×4. An untouched skip still scores, then the combo returns to ×1.",
       "You can replay the same daily lake. This device remembers your best finished run.",
-      "Ranks run from Shore Pebble up to Myth of the Lake at 1,800 points.",
+      "Ranks run from Shore Pebble up to Myth of the Lake at 8,600 points.",
     ],
     controls: [
       { label: "Drag anywhere", detail: "Pull back from where your thumb lands, then release. Dragging back to the touch cancels the throw." },
@@ -109,7 +113,7 @@ export const games: GameEntry[] = [
       {
         question: "Is SKIM free to play?",
         answer:
-          "Yes. SKIM is free in the browser with no download and no account. It is the Game of the Week and part of the PLAYDROP Launch Collection, so it stays unlocked.",
+          "Yes. SKIM is free in the browser with no download and no account. It is part of the PLAYDROP Launch Collection, so it stays unlocked.",
       },
       {
         question: "How does the daily lake work?",
@@ -125,6 +129,11 @@ export const games: GameEntry[] = [
         question: "What is the postcard?",
         answer:
           "At the end of a run you can download a 1080×1350 PNG postcard with your rank and skip trail, and copy a spoiler-free emoji line to share.",
+      },
+      {
+        question: "How do I get more skips in SKIM?",
+        answer:
+          "Throw with a shallow, fast entry so the arc is mint or lemon. Tap the splash as the golden ring closes: PERFECT keeps more speed and builds a combo up to ×4, and GOOD adds a smaller boost. Later hops get harder as the stone slows. A longer skim comes from that low, fast entry plus timed taps.",
       },
     ],
   },
@@ -187,6 +196,11 @@ export const games: GameEntry[] = [
         answer:
           "No. It is free in the browser, with no signup. ONE CUT is a Launch Collection game, so it stays playable after its featured week.",
       },
+      {
+        question: "Can I cut a shape twice in ONE CUT?",
+        answer:
+          "No. Each shape allows one straight cut. After you release, the split is final and the two percentages are shown.",
+      },
     ],
   },
   {
@@ -207,14 +221,15 @@ export const games: GameEntry[] = [
     },
     status: "launch-unlocked",
     playable: true,
+    updatedDate: "2026-12-21",
     seoTitle: "NIGHT SIGNAL — Daily lighthouse beam puzzle",
     seoDescription:
       "Rotate lighthouse beams to light every boat and miss every reef in NIGHT SIGNAL, a free daily harbour puzzle. Three UTC-seeded boards. Lowest moves wins.",
     howToPlay: [
       "Tap a lighthouse to turn its beam. Light every boat. Keep the beam off the reefs.",
-      "Tap a lighthouse or a mirror to rotate it. Beams update live.",
-      "Light every boat. If a beam touches a reef, the rock flashes and a foghorn sounds — that heading does not clear the harbour.",
-      "The daily night is three harbours: Calm Cove, Foggy Strait, and Storm Sound. Fewer moves against par is better.",
+      "An objective pill tracks how many boats are lit and reminds you to avoid reefs. Tap a lighthouse or a mirror to rotate it. Beams update live.",
+      "If a beam touches a reef, the rock flashes, a foghorn sounds, and a reef warning banner says that heading does not clear the harbour.",
+      "Turn Lighthouse, Turn Lamp, Flip Mirror, and Reset buttons sit under the chart for phone play. The daily night is three harbours: Calm Cove, Foggy Strait, and Storm Sound. Fewer moves against par is better.",
     ],
     dailyRules: [
       "The three harbours are fixed charts. Their starting headings are scrambled from the UTC date, and par is the fewest clockwise turns from that start.",
@@ -225,7 +240,7 @@ export const games: GameEntry[] = [
     ],
     controls: [
       { label: "Tap or click", detail: "Rotate the lighthouse or mirror buoy under the pointer." },
-      { label: "Named buttons", detail: "The same rotations are available as buttons if you are not using the chart." },
+      { label: "Turn / Flip", detail: "Turn Lighthouse, Turn Lamp, and Flip Mirror buttons rotate the same pieces if you are not using the chart." },
       { label: "Reset", detail: "Return the harbour to its starting headings and zero its moves." },
     ],
     faq: [
@@ -242,12 +257,17 @@ export const games: GameEntry[] = [
       {
         question: "What happens if a beam hits a reef?",
         answer:
-          "The reef flashes coral and a foghorn plays. Boats may still be lit, but the harbour is not clear until every reef is out of every beam.",
+          "The reef flashes, a foghorn plays, and a warning banner appears. Boats may still be lit, but the harbour is not clear until every reef is out of every beam.",
       },
       {
         question: "Is the practice harbour always solvable?",
         answer:
           "Yes. Practice places boats on a beam path that already works, then scrambles the headings. A solver checks the chart before you see it.",
+      },
+      {
+        question: "How do I turn the lighthouse on a phone?",
+        answer:
+          "Tap the lighthouse on the chart, or use the Turn Lighthouse button under the board. Diagonal lamps use Turn Lamp, mirror buoys use Flip Mirror, and Reset restores the starting headings.",
       },
     ],
   },
@@ -273,8 +293,38 @@ export function getGame(slug: string): GameEntry | undefined {
   return games.find((game) => game.slug === slug);
 }
 
-export function getFeaturedGame(): GameEntry {
-  return games.find((game) => game.status === "featured") ?? games[0];
+/** UTC calendar date as YYYY-MM-DD. */
+export function utcTodayKey(now = new Date()): string {
+  const y = now.getUTCFullYear();
+  const m = String(now.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(now.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+/** Latest game whose `releaseDate` is on or before `today` (UTC). */
+export function getLatestReleasedGame(today = utcTodayKey()): GameEntry {
+  const released = games.filter((game) => game.releaseDate <= today);
+  if (released.length === 0) return games[0];
+  return released.reduce((latest, game) => {
+    if (game.releaseDate > latest.releaseDate) return game;
+    if (game.releaseDate === latest.releaseDate && game.weekNumber > latest.weekNumber) return game;
+    return latest;
+  });
+}
+
+export function getFeaturedGame(today = utcTodayKey()): GameEntry {
+  return getLatestReleasedGame(today);
+}
+
+/** Live Game of the Week, derived from release dates so featured status cannot stick on SKIM. */
+export function effectiveStatus(
+  game: Pick<GameCardData, "slug" | "status" | "releaseDate" | "playable">,
+  today = utcTodayKey(),
+): GameStatus {
+  const featured = getLatestReleasedGame(today);
+  if (game.slug === featured.slug && game.releaseDate <= today) return "featured";
+  if (game.status === "featured") return game.playable ? "launch-unlocked" : "archived-locked";
+  return game.status;
 }
 
 export function statusLabel(status: GameStatus): string {

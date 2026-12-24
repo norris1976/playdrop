@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { GameCardData } from "@/data/games";
-import { isPlayable, resolveTheme } from "@/data/games";
+import { effectiveStatus, isPlayable, resolveTheme } from "@/data/games";
 import { DailyStamp } from "@/components/daily-stamp";
 import { PlayStateBadge } from "@/components/play-state-badge";
 import { GameThumb } from "@/components/thumbs";
@@ -67,7 +67,7 @@ export function LockedGameCard({
 export function GameCard({ game }: { game: GameCardData }) {
   if (!isPlayable(game)) return <LockedGameCard game={game} />;
   const theme = resolveTheme(game);
-  const sticker = stickerFor(game.status);
+  const sticker = stickerFor(effectiveStatus(game));
   const week = String(game.weekNumber).padStart(2, "0");
   const art =
     game.slug === "night-signal" ? theme.sky : game.slug === "one-cut" ? theme.paper : theme.sunset;
