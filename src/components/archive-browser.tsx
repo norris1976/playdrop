@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { GameCardData, GameEntry, GameStatus } from "@/data/games";
+import { effectiveStatus } from "@/data/games";
 import { GameCard, LockedGameCard } from "@/components/game-card";
 
 const filters: { id: "all" | GameStatus; label: string }[] = [
@@ -19,7 +20,7 @@ export function ArchiveBrowser({
   lockedExample: GameCardData;
 }) {
   const [filter, setFilter] = useState<(typeof filters)[number]["id"]>("all");
-  const visible = games.filter((game) => filter === "all" || game.status === filter);
+  const visible = games.filter((game) => filter === "all" || effectiveStatus(game) === filter);
   const showLocked = filter === "all" || filter === "archived-locked";
 
   return (

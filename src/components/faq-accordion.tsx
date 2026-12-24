@@ -23,7 +23,11 @@ export function FaqAccordion({ items }: { items: { question: string; answer: str
                 </span>
               </button>
             </h3>
-            {expanded ? <p className="px-4 pb-4 text-sm font-bold leading-relaxed text-ink-soft">{item.answer}</p> : null}
+            <div className={`grid ${expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}>
+              <div className="overflow-hidden">
+                <p className="px-4 pb-4 text-sm font-bold leading-relaxed text-ink-soft">{item.answer}</p>
+              </div>
+            </div>
           </div>
         );
       })}

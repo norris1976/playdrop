@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { WeeklyFormatNote } from "@/components/weekly-format-note";
 import { games, lockedDropExample } from "@/data/games";
-import { collectionJsonLd } from "@/lib/schema";
+import { archiveBreadcrumbJsonLd, collectionJsonLd } from "@/lib/schema";
 import { SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -25,6 +25,7 @@ export default function ArchivePage() {
   return (
     <>
       <JsonLd data={collectionJsonLd(games)} />
+      <JsonLd data={archiveBreadcrumbJsonLd()} />
       <SiteHeader />
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <p className="kicker">All drops</p>

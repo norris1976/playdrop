@@ -1,5 +1,6 @@
+import Link from "next/link";
 import type { GameEntry } from "@/data/games";
-import { resolveTheme } from "@/data/games";
+import { otherPlayableGames, resolveTheme } from "@/data/games";
 import { FaqAccordion } from "@/components/faq-accordion";
 
 export function GameArticle({ game }: { game: GameEntry }) {
@@ -48,7 +49,59 @@ export function GameArticle({ game }: { game: GameEntry }) {
         <div className="mt-4">
           <FaqAccordion items={game.faq} />
         </div>
+
+        <MorePlaydropGames currentSlug={game.slug} />
       </div>
     </article>
+  );
+}
+
+function MorePlaydropGames({ currentSlug }: { currentSlug: string }) {
+  const others = otherPlayableGames(currentSlug);
+  return (
+    <nav className="mt-12" aria-labelledby="more-playdrop-games">
+      <h2 id="more-playdrop-games" className="font-serif text-3xl">
+        More PLAYDROP games
+      </h2>
+      <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+        {others.map((other) => {
+          const theme = resolveTheme(other);
+          return (
+            <li key={other.slug}>
+              <Link
+                href={`/games/${other.slug}`}
+                className="flex min-h-16 items-center justify-between gap-3 rounded-[20px] border-[3px] border-ink bg-paper px-4 py-3 shadow-[0_6px_0_var(--color-ink)]"
+              >
+                <span>
+                  <span className="block font-serif text-2xl leading-none">{other.title}</span>
+                  <span className="mt-1 block text-sm font-bold text-ink-soft">{other.tagline}</span>
+                </span>
+                <span
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-[3px] border-ink font-serif text-sm"
+                  style={{ background: theme.accent }}
+                  aria-hidden="true"
+                >
+                  ▶
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+        <li>
+          <Link
+            href="/archive"
+            className="flex min-h-16 items-center justify-between gap-3 rounded-[20px] border-[3px] border-ink bg-butter px-4 py-3 shadow-[0_6px_0_var(--color-ink)]"
+          >
+            <span>
+              <span className="block font-serif text-2xl leading-none">Archive</span>
+              <span className="mt-1 block text-sm font-bold text-ink-soft">Every PLAYDROP weekly drop.</span>
+            </span>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border-[3px] border-ink bg-paper font-serif text-sm" aria-hidden="true">
+              →
+            </span>
+          </Link>
+        </li>
+      </ul>
+    </nav>
   );
 }
