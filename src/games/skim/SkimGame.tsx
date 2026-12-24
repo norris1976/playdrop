@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { fitCanvas } from "@/lib/canvas";
-import { PlayNextLink } from "@/components/play-next-link";
+import { DailyProgressStrip } from "@/components/daily-progress-strip";
 import { ShareBar } from "@/components/share-bar";
 import {
   type SkimHud,
@@ -189,8 +189,8 @@ export default function SkimGame() {
                 >
                   Replay daily
                 </button>
-                <PlayNextLink slug="skim" />
               </div>
+              {daily ? <DailyProgressStrip currentSlug="skim" /> : null}
             </div>
           </div>
         ) : null}

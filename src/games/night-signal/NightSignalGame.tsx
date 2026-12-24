@@ -1,9 +1,14 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { DailyProgressStrip } from "@/components/daily-progress-strip";
 import { PlayNextLink } from "@/components/play-next-link";
+import { PostcardActions } from "@/components/postcard-actions";
 import { ShareBar } from "@/components/share-bar";
 import { fitCanvas } from "@/lib/canvas";
+import { dailyIndex, utcDateKey } from "@/lib/daily";
+import { type PostcardSpec, canonicalPostcardHost } from "@/lib/postcard";
+import { readDailyProgress } from "@/lib/progress";
 import {
   type SignalButton,
   type SignalHud,
@@ -195,6 +200,23 @@ export default function NightSignalGame() {
 
   const loud = hud.message === "REEF HIT!";
 
+  function postcardSpec(): PostcardSpec {
+    const dateKey = utcDateKey();
+    const progress = readDailyProgress(dateKey);
+    const shareLines = hud.share.split("\n");
+    return {
+      kicker: hud.mode === "daily" ? `Daily #${dailyIndex(dateKey)}` : "Practice harbour",
+      title: "NIGHT SIGNAL",
+      subtitle: hud.rank,
+      score: hud.totalLabel,
+      detail: hud.blurbRank,
+      visual: shareLines.slice(1, 2),
+      streak: progress.streak,
+      url: `${canonicalPostcardHost()}/games/night-signal`,
+      filename: `playdrop-signal-${dateKey}.png`,
+    };
+  }
+
   return (
     <div className="relative h-full w-full bg-[#10283C]">
       <canvas
@@ -342,12 +364,15 @@ export default function NightSignalGame() {
           </div>
         </div>
         {hud.showSummary ? (
-          <div className="results-card pointer-events-auto absolute left-1/2 top-1/2 z-20 max-h-[min(78%,560px)] w-[min(92%,440px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-5 text-center">
+          <div className="results-card pointer-events-auto absolute left-1/2 top-1/2 z-20 max-h-[min(86%,640px)] w-[min(92%,440px)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto p-5 text-center">
             <p className="kicker">The night log</p>
             <h2 className="mt-2 font-serif text-4xl">{hud.rank}</h2>
             <p className="mt-2 text-sm font-bold text-ink-soft">{hud.blurbRank}</p>
             <p className="mt-3 font-mono text-xs">{hud.totalLabel}</p>
             <pre className="mt-4 whitespace-pre-wrap text-left font-mono text-xs leading-relaxed">{hud.share}</pre>
+            <div className="mt-3 flex justify-center">
+              <PostcardActions spec={postcardSpec()} shareText={hud.share} />
+            </div>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               <ShareBar text={hud.share} />
               <button
@@ -360,8 +385,9 @@ export default function NightSignalGame() {
               >
                 {hud.mode === "daily" ? "Replay night" : "New harbour"}
               </button>
-              <PlayNextLink slug="night-signal" />
+              {hud.mode === "practice" ? <PlayNextLink slug="night-signal" /> : null}
             </div>
+            {hud.mode === "daily" ? <DailyProgressStrip currentSlug="night-signal" /> : null}
           </div>
         ) : null}
       </div>
