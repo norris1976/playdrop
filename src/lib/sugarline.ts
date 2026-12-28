@@ -13,6 +13,31 @@ export const BUMP_SPEED = 9.4;
 export const SAMPLE_STEP = 4;
 export const START_CLEAR = 96;
 export const FINISH_CLEAR = 48;
+export const FIRST_FAIR_SECONDS = 15;
+export const LANE_SLOTS = [-0.82, -0.28, 0.28, 0.82] as const;
+export const GATE_LINE = 0;
+
+/** Steering constants. `before` is the Week 04 ship feel; `after` is the phone tune. */
+export const STEER_BEFORE = {
+  grip: 7.2,
+  driftGrip: 4.8,
+  vxDamp: 0.04,
+  driftDamp: 0.18,
+  driftFollow: 8,
+  driftCarry: 1.8,
+  xScale: 1.15,
+  dragGain: 2.2,
+} as const;
+
+export const STEER_AFTER = {
+  accel: 12.4,
+  maxVx: 2.05,
+  tapImpulse: 1.18,
+  releaseDamp: 18,
+  centerPull: 5.2,
+  centerMaxVx: 1.15,
+  settleVx: 0.04,
+} as const;
 
 export type PickupKind = "sprinkle" | "gate" | "boost" | "traffic" | "cone" | "log";
 
@@ -111,9 +136,44 @@ export function sampleAt(samples: CourseSample[], s: number): CourseSample {
 }
 
 function laneX(rand: () => number, lane: number): number {
-  const slots = [-0.82, -0.28, 0.28, 0.82];
-  const base = slots[clamp(lane, 0, slots.length - 1)]!;
+  const base = LANE_SLOTS[clamp(lane, 0, LANE_SLOTS.length - 1)]!;
   return base + (rand() - 0.5) * 0.08;
+}
+
+function hazardClearance(kind: PickupKind): number {
+  if (kind === "traffic") return 0.42 + 0.3 + 0.1;
+  if (kind === "log") return 0.38 + 0.3 + 0.1;
+  if (kind === "cone") return 0.26 + 0.3 + 0.1;
+  return 0;
+}
+
+/** First ~15s: push inner-lane hazards off the gate line so a gate chase stays fair. */
+export function easeEarlyHazards(pickups: CoursePickup[], startS = 8): void {
+  const limit = startS + BASE_SPEED * FIRST_FAIR_SECONDS;
+  for (const item of pickups) {
+    if (item.s > limit) continue;
+    if (item.kind !== "traffic" && item.kind !== "cone" && item.kind !== "log") continue;
+    const inner = item.lane === 1 || item.lane === 2 || Math.abs(item.x) < 0.52;
+    if (!inner) continue;
+    const clear = hazardClearance(item.kind);
+    const sign = item.x === 0 ? (item.lane <= 1 ? -1 : 1) : Math.sign(item.x);
+    if (Math.abs(item.x) < clear) item.x = sign * clear;
+    item.x = clamp(item.x, -ROAD_HALF + 0.22, ROAD_HALF - 0.22);
+  }
+}
+
+export function nearestAssistX(x: number): number {
+  const targets = [GATE_LINE, ...LANE_SLOTS];
+  let best = targets[0]!;
+  let bestDist = Math.abs(x - best);
+  for (const target of targets) {
+    const dist = Math.abs(x - target);
+    if (dist < bestDist) {
+      best = target;
+      bestDist = dist;
+    }
+  }
+  return best;
 }
 
 function pickKind(rand: () => number, s: number, length: number): PickupKind {
@@ -174,6 +234,7 @@ export function buildCourse(seed: number, dateKey = ""): SugarCourse {
     }
     if (kind === "sprinkle") s += cluster * 5.2;
   }
+  easeEarlyHazards(pickups);
   return { seed, dateKey, length: COURSE_LENGTH, samples, pickups };
 }
 

@@ -37,21 +37,12 @@ register(
   pathToFileURL("./"),
 );
 
-const {
-  COURSE_LENGTH,
-  buildCourse,
-  courseHasOpenLane,
-  dailyCourse,
-  fingerprint,
-  practiceCourse,
-  rankFor,
-  sampleAt,
-  scoreNearMiss,
-  scorePickup,
-  sugarlineSeed,
-} = await import("../src/lib/sugarline");
+async function loadSugar() {
+  return import("../src/lib/sugarline");
+}
 
-test("daily sugarline courses are deterministic for a UTC date", () => {
+test("daily sugarline courses are deterministic for a UTC date", async () => {
+  const { dailyCourse, fingerprint, sugarlineSeed } = await loadSugar();
   const a = dailyCourse("2026-12-28");
   const b = dailyCourse("2026-12-28");
   assert.equal(a.seed, sugarlineSeed("2026-12-28"));
@@ -63,21 +54,24 @@ test("daily sugarline courses are deterministic for a UTC date", () => {
   );
 });
 
-test("different UTC dates build different sugarline highways", () => {
+test("different UTC dates build different sugarline highways", async () => {
+  const { dailyCourse, fingerprint } = await loadSugar();
   const a = dailyCourse("2026-12-28");
   const b = dailyCourse("2026-12-29");
   assert.notEqual(a.seed, b.seed);
   assert.notEqual(fingerprint(a), fingerprint(b));
 });
 
-test("practice courses follow their own seed and stay off the daily fingerprint", () => {
+test("practice courses follow their own seed and stay off the daily fingerprint", async () => {
+  const { dailyCourse, fingerprint, practiceCourse } = await loadSugar();
   const daily = dailyCourse("2026-12-28");
   const practice = practiceCourse(42);
   assert.equal(fingerprint(practiceCourse(42)), fingerprint(practice));
   assert.notEqual(fingerprint(daily), fingerprint(practice));
 });
 
-test("thirty UTC days of sugarline stay completable and stocked", () => {
+test("thirty UTC days of sugarline stay completable and stocked", async () => {
+  const { COURSE_LENGTH, courseHasOpenLane, dailyCourse, sampleAt } = await loadSugar();
   for (let day = 0; day < 30; day++) {
     const key = new Date(Date.UTC(2026, 11, 18 + day)).toISOString().slice(0, 10);
     const course = dailyCourse(key);
@@ -90,7 +84,27 @@ test("thirty UTC days of sugarline stay completable and stocked", () => {
   }
 });
 
-test("sugarline scoring rewards drift gates, near-misses, and ranks", () => {
+test("first-run inner hazards sit off the gate line and stay deterministic", async () => {
+  const { BASE_SPEED, FIRST_FAIR_SECONDS, dailyCourse, fingerprint } = await loadSugar();
+  const course = dailyCourse("2026-12-28");
+  const again = dailyCourse("2026-12-28");
+  assert.equal(fingerprint(course), fingerprint(again));
+  const limit = 8 + BASE_SPEED * FIRST_FAIR_SECONDS;
+  const early = course.pickups.filter(
+    (item) => item.s <= limit && (item.kind === "traffic" || item.kind === "cone" || item.kind === "log"),
+  );
+  assert.ok(early.length > 0);
+  for (const hazard of early) {
+    if (hazard.lane === 1 || hazard.lane === 2 || Math.abs(hazard.x) < 0.52) {
+      assert.ok(Math.abs(hazard.x) >= 0.6, `${hazard.kind} at ${hazard.x} still hugs the gate line`);
+    }
+    assert.ok(Math.abs(hazard.x) < 1.2, `${hazard.kind} was pushed off the visible road`);
+  }
+});
+
+test("sugarline scoring rewards drift gates, near-misses, and ranks", async () => {
+  const { buildCourse, dailyCourse, fingerprint, rankFor, scoreNearMiss, scorePickup, sugarlineSeed } =
+    await loadSugar();
   assert.equal(scorePickup("sprinkle", 1, false), 22);
   assert.equal(scorePickup("gate", 2, true), 180);
   assert.ok(scorePickup("gate", 2, true) > scorePickup("gate", 2, false));

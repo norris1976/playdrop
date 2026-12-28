@@ -5,6 +5,8 @@ import { useEffect, useId, useState } from "react";
 import type { GameEntry } from "@/data/games";
 import { isDarkHex, stageColor } from "@/data/games";
 import { sfx } from "@/lib/audio";
+import { subscribeCabinetMode, type CabinetMode } from "@/lib/cabinet-mode";
+import { cabinetHeaderLabel } from "@/lib/copy";
 import { dailyIndex } from "@/lib/daily";
 import { SITE_URL } from "@/lib/site";
 
@@ -38,6 +40,7 @@ export function GameChrome({ game }: { game: GameEntry }) {
   const [help, setHelp] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [day, setDay] = useState<number | null>(null);
+  const [mode, setMode] = useState<CabinetMode>("daily");
   const titleId = useId();
   const bar = stageColor(game);
   const dark = isDarkHex(bar);
@@ -45,6 +48,7 @@ export function GameChrome({ game }: { game: GameEntry }) {
   useEffect(() => {
     setMuted(sfx.isMuted());
     setDay(dailyIndex());
+    return subscribeCabinetMode(setMode);
   }, []);
 
   useEffect(() => {
@@ -97,7 +101,7 @@ export function GameChrome({ game }: { game: GameEntry }) {
         <div className="min-w-0 flex-1 text-center">
           <p className="truncate font-serif text-lg leading-none sm:text-xl">{game.title}</p>
           <p className="font-mono text-[0.65rem] font-bold" style={{ color: dark ? "var(--color-lemon)" : "var(--color-ink-soft)" }}>
-            {day === null ? "DAILY #—" : `DAILY #${day}`}
+            {cabinetHeaderLabel(mode, day)}
           </p>
         </div>
         <button

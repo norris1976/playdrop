@@ -8,6 +8,7 @@ import { ShareBar } from "@/components/share-bar";
 import { fitCanvas } from "@/lib/canvas";
 import { dailyIndex, utcDateKey } from "@/lib/daily";
 import { type PostcardSpec, canonicalPostcardHost } from "@/lib/postcard";
+import { publishCabinetMode } from "@/lib/cabinet-mode";
 import { readDailyProgress } from "@/lib/progress";
 import {
   type SignalButton,
@@ -150,6 +151,11 @@ export default function NightSignalGame() {
   const [hud, setHud] = useState<SignalHud>(() => snapshot(model));
   const reduced = usePrefersReducedMotion();
 
+  useEffect(() => {
+    publishCabinetMode(hud.mode);
+    return () => publishCabinetMode("daily");
+  }, [hud.mode]);
+
   useLayoutEffect(() => {
     const measure = () => {
       const top = topRef.current?.offsetHeight ?? 0;
@@ -207,7 +213,6 @@ export default function NightSignalGame() {
     return {
       kicker: hud.mode === "daily" ? `Daily #${dailyIndex(dateKey)}` : "Practice harbour",
       title: "NIGHT SIGNAL",
-      subtitle: hud.rank,
       score: hud.totalLabel,
       detail: hud.blurbRank,
       visual: shareLines.slice(1, 2),

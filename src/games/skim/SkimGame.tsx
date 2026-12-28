@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { publishCabinetMode } from "@/lib/cabinet-mode";
 import { fitCanvas } from "@/lib/canvas";
 import { DailyProgressStrip } from "@/components/daily-progress-strip";
 import { ShareBar } from "@/components/share-bar";
@@ -26,6 +27,11 @@ export default function SkimGame() {
   if (!modelRef.current) modelRef.current = createSkim("daily");
   const model = modelRef.current;
   const [hud, setHud] = useState<SkimHud>(() => snapshot(model));
+
+  useEffect(() => {
+    publishCabinetMode(hud.mode);
+    return () => publishCabinetMode("daily");
+  }, [hud.mode]);
 
   useEffect(() => {
     let frame = 0;
@@ -172,9 +178,11 @@ export default function SkimGame() {
               <p className="mt-2 text-sm font-bold text-ink-soft">{hud.blurb}</p>
               <p className="mt-2 font-mono text-sm font-bold">{hud.totalLabel}</p>
               <p className="mt-1 font-mono text-xs">{hud.bestLabel}</p>
-              <ul className="mt-3 space-y-1 text-left font-mono text-[11px] leading-snug sm:text-xs">
+              <ul className="mt-3 space-y-1 overflow-x-auto text-left font-mono text-[11px] leading-snug sm:text-xs">
                 {hud.lines.map((line, index) => (
-                  <li key={`${index}-${line}`}>{line}</li>
+                  <li key={`${index}-${line}`} className="whitespace-nowrap">
+                    {line}
+                  </li>
                 ))}
               </ul>
               <div className="mt-3 flex flex-wrap justify-center gap-2">

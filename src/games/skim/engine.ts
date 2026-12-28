@@ -237,7 +237,11 @@ function totalPoints(model: SkimModel) {
 }
 
 function stoneLine(item: ThrowRecord) {
-  const marks = item.qualities.map((quality) => (quality === "perfect" ? "✨" : "〰️")).join("");
+  const perfects = item.qualities.filter((quality) => quality === "perfect").length;
+  const marks =
+    item.skips > 8
+      ? `${item.skips}×${perfects > 0 ? ` ${perfects}✨` : ""}`
+      : item.qualities.map((quality) => (quality === "perfect" ? "✨" : "〰️")).join("");
   const goal = item.targetHit ? "🎯" : "";
   const body = item.skips > 0 ? `${marks}${goal}` : "💧";
   const skips = `${item.skips} skip${item.skips === 1 ? "" : "s"}`;
@@ -1518,7 +1522,10 @@ function drawFloaters(model: SkimModel, ctx: CanvasRenderingContext2D, layout: L
   for (const floater of model.floaters) {
     const p = toScreen(layout, floater.x, floater.y);
     ctx.globalAlpha = Math.max(0, floater.life / floater.max);
-    paintText(ctx, floater.text, p.sx, p.sy, floater.color, floater.size);
+    ctx.font = uiFont(800, floater.size);
+    const half = ctx.measureText(floater.text).width / 2 + 10;
+    const x = Math.max(half, Math.min(layout.w - half, p.sx));
+    paintText(ctx, floater.text, x, p.sy, floater.color, floater.size);
   }
   ctx.globalAlpha = 1;
 }
@@ -1864,9 +1871,10 @@ export function downloadPostcard(model: SkimModel) {
     const baseY = panelY + 330 - index * 28;
     ctx.moveTo(150, baseY);
     const hops = Math.max(1, item.skips);
+    const hopStep = hops > 1 ? Math.min(90, 780 / hops) : 90;
     for (let hop = 1; hop <= hops; hop++) {
-      const x = 150 + hop * Math.min(90, 40 + item.meters);
-      ctx.quadraticCurveTo(x - 36, baseY - 34 - hop * 4, Math.min(930, x), baseY + 8);
+      const x = 150 + hop * hopStep;
+      ctx.quadraticCurveTo(x - hopStep * 0.4, baseY - 34 - hop * 4, Math.min(930, x), baseY + 8);
     }
     ctx.stroke();
   });

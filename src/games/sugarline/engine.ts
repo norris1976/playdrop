@@ -17,8 +17,10 @@ import {
   type PickupKind,
   type SugarCourse,
   comboMultiplier,
+  STEER_AFTER,
   dailyCourse,
   finishBonus,
+  nearestAssistX,
   practiceCourse,
   practiceSeed,
   rankFor,
@@ -28,6 +30,7 @@ import {
   scorePickup,
   shareGlyphs,
 } from "@/lib/sugarline";
+import { countNoun } from "@/lib/copy";
 
 export type SugarMode = "daily" | "practice";
 export type SugarPhase = "ready" | "racing" | "results";
@@ -98,6 +101,8 @@ export type SugarModel = {
   keyRight: boolean;
   dragging: boolean;
   dragSteer: number;
+  activePointer: number | null;
+  tapAge: number;
   score: number;
   combo: number;
   bestCombo: number;
@@ -154,6 +159,8 @@ export function createSugar(mode: SugarMode = "daily"): SugarModel {
     keyRight: false,
     dragging: false,
     dragSteer: 0,
+    activePointer: null,
+    tapAge: 0,
     score: 0,
     combo: 1,
     bestCombo: 1,
@@ -199,7 +206,6 @@ function currentSteer(model: SugarModel): number {
   let steer = 0;
   if (model.holdLeft || model.keyLeft) steer -= 1;
   if (model.holdRight || model.keyRight) steer += 1;
-  if (model.dragging) steer = Math.max(-1, Math.min(1, steer + model.dragSteer));
   return Math.max(-1, Math.min(1, steer));
 }
 
@@ -266,37 +272,56 @@ function startIfNeeded(model: SugarModel) {
   }
 }
 
-export function pointerDown(model: SugarModel, canvas: HTMLCanvasElement, clientX: number) {
-  if (model.phase === "results") return;
-  sfx.unlock();
+function applyHalfSteer(model: SugarModel, canvas: HTMLCanvasElement, clientX: number) {
   const rect = canvas.getBoundingClientRect();
   const x = clientX - rect.left;
+  const left = x < rect.width * 0.5;
+  model.holdLeft = left;
+  model.holdRight = !left;
+  model.dragSteer = 0;
+}
+
+export function pointerDown(
+  model: SugarModel,
+  canvas: HTMLCanvasElement,
+  clientX: number,
+  pointerId = 1,
+) {
+  if (model.phase === "results") return;
+  if (model.activePointer !== null && model.activePointer !== pointerId) return;
+  sfx.unlock();
+  model.activePointer = pointerId;
   model.dragging = true;
-  model.dragSteer = (x / Math.max(1, rect.width) - 0.5) * 2.2;
-  if (x < rect.width * 0.5) model.holdLeft = true;
-  else model.holdRight = true;
+  model.tapAge = 0;
+  applyHalfSteer(model, canvas, clientX);
+  const steer = currentSteer(model);
+  if (steer !== 0) model.vx += steer * STEER_AFTER.tapImpulse;
   dismissHint(model);
   startIfNeeded(model);
 }
 
-export function pointerMove(model: SugarModel, canvas: HTMLCanvasElement, clientX: number) {
+export function pointerMove(
+  model: SugarModel,
+  canvas: HTMLCanvasElement,
+  clientX: number,
+  pointerId = 1,
+) {
   if (!model.dragging || model.phase === "results") return;
-  const rect = canvas.getBoundingClientRect();
-  const x = clientX - rect.left;
-  model.dragSteer = (x / Math.max(1, rect.width) - 0.5) * 2.2;
-  model.holdLeft = x < rect.width * 0.5;
-  model.holdRight = x >= rect.width * 0.5;
+  if (model.activePointer !== null && model.activePointer !== pointerId) return;
+  applyHalfSteer(model, canvas, clientX);
 }
 
-export function pointerUp(model: SugarModel) {
+export function pointerUp(model: SugarModel, pointerId = 1) {
+  if (model.activePointer !== null && model.activePointer !== pointerId) return;
   model.dragging = false;
   model.holdLeft = false;
   model.holdRight = false;
   model.dragSteer = 0;
+  model.activePointer = null;
 }
 
-export function pointerCancel(model: SugarModel) {
-  pointerUp(model);
+export function pointerCancel(model: SugarModel, pointerId = 1) {
+  pointerUp(model, pointerId);
 }
 
 export function onKeyDown(model: SugarModel, event: KeyboardEvent) {
@@ -401,24 +426,31 @@ export function tick(model: SugarModel, dt: number) {
   model.steer = currentSteer(model);
   const road = sampleAt(model.course.samples, model.s);
   const drifting = Math.abs(model.steer) > 0.45 && model.speed > 15 && Math.abs(model.x) < ROAD_HALF + 0.2;
-  model.drift += ((drifting ? model.steer : 0) - model.drift) * Math.min(1, dt * 8);
+  model.drift += ((drifting ? model.steer * 0.35 : 0) - model.drift) * Math.min(1, dt * 10);
+  if (model.dragging) model.tapAge += dt;
 
   const target =
     model.bumpLife > 0 ? BUMP_SPEED : model.boostLife > 0 ? BOOST_SPEED : Math.abs(model.x) > ROAD_HALF ? OFFROAD_SPEED : BASE_SPEED;
   model.speed += (target - model.speed) * Math.min(1, dt * 3.2);
 
-  const grip = drifting ? 4.8 : 7.2;
-  model.vx += model.steer * grip * dt * (0.7 + model.speed / 28);
-  model.vx += model.drift * 1.8 * dt;
-  model.vx *= Math.pow(drifting ? 0.18 : 0.04, dt);
-  model.x += model.vx * dt * 1.15;
+  if (model.steer !== 0) {
+    model.vx += model.steer * STEER_AFTER.accel * dt;
+    model.vx = Math.max(-STEER_AFTER.maxVx, Math.min(STEER_AFTER.maxVx, model.vx));
+  } else {
+    model.vx *= Math.exp(-STEER_AFTER.releaseDamp * dt);
+    if (Math.abs(model.vx) < STEER_AFTER.settleVx) model.vx = 0;
+    const assist = nearestAssistX(model.x);
+    model.vx += (assist - model.x) * STEER_AFTER.centerPull * dt;
+    model.vx = Math.max(-STEER_AFTER.centerMaxVx, Math.min(STEER_AFTER.centerMaxVx, model.vx));
+  }
+  model.x += model.vx * dt;
   model.x = Math.max(-ROAD_HALF - 0.38, Math.min(ROAD_HALF + 0.38, model.x));
   if (Math.abs(model.x) > ROAD_HALF) {
-    model.vx *= 0.82;
+    model.vx *= Math.exp(-8 * dt);
     if (model.combo > 1 && Math.abs(model.x) > ROAD_HALF + 0.18) breakCombo(model);
   }
 
-  model.heading += ((road.heading + model.drift * 0.55) - model.heading) * Math.min(1, dt * 10);
+  model.heading += ((road.heading + model.drift * 0.28) - model.heading) * Math.min(1, dt * 10);
   model.s += model.speed * step;
 
   if (drifting && Math.random() < 0.7 / scale) {
@@ -512,8 +544,8 @@ export function snapshot(model: SugarModel): SugarHud {
     comboBestLabel: `Best combo ×${model.bestCombo}`,
     share,
     lines: [
-      `${model.sprinkles} sprinkles · ${model.gates} gates · ${model.boosts} boosts`,
-      `${model.nearMisses} near-misses · ${model.bumps} bumps`,
+      `${countNoun(model.sprinkles, "sprinkle")} · ${countNoun(model.gates, "gate")} · ${countNoun(model.boosts, "boost")}`,
+      `${countNoun(model.nearMisses, "near-miss", "near-misses")} · ${countNoun(model.bumps, "bump")}`,
     ],
   };
 }

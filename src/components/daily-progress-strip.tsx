@@ -34,8 +34,8 @@ export function DailyProgressStrip({ currentSlug }: { currentSlug: DailySlug }) 
           {playedCount}/{DAILY_SLUGS.length} played today
         </p>
       </div>
-      <div className="mt-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5" aria-label={`${playedCount} of ${DAILY_SLUGS.length} daily games played`}>
+      <div className="mt-2 flex items-center justify-between gap-1.5">
+        <div className="flex shrink-0 items-center gap-1" aria-label={`${playedCount} of ${DAILY_SLUGS.length} daily games played`}>
           {DAILY_SLUGS.map((slug) => {
             const done = played.includes(slug);
             return (
@@ -52,12 +52,12 @@ export function DailyProgressStrip({ currentSlug }: { currentSlug: DailySlug }) 
           })}
         </div>
         {next.kind === "done" ? (
-          <Link href={next.href} className="btn btn-tiny btn-lemon">
-            All {DAILY_SLUGS.length} done today → Archive
+          <Link href={next.href} className="btn btn-tiny btn-lemon shrink-0 whitespace-nowrap px-2 text-[0.78rem]">
+            All done → Archive
           </Link>
         ) : (
-          <Link href={next.href} className="btn btn-tiny btn-lemon">
-            Play next → {next.title}
+          <Link href={next.href} className="btn btn-tiny btn-lemon shrink-0 whitespace-nowrap px-2 text-[0.78rem]">
+            Next → {next.title}
           </Link>
         )}
       </div>
