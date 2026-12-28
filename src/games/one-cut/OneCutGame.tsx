@@ -7,6 +7,7 @@ import { PostcardActions } from "@/components/postcard-actions";
 import { fitCanvas } from "@/lib/canvas";
 import { dailyIndex, utcDateKey } from "@/lib/daily";
 import { type PostcardSpec, canonicalPostcardHost, sharePostcardImage } from "@/lib/postcard";
+import { publishCabinetMode } from "@/lib/cabinet-mode";
 import { readDailyProgress } from "@/lib/progress";
 import {
   type OneHud,
@@ -59,6 +60,11 @@ export default function OneCutGame() {
   if (!modelRef.current) modelRef.current = createOne("daily");
   const model = modelRef.current;
   const [hud, setHud] = useState<OneHud>(() => snapshot(model));
+
+  useEffect(() => {
+    publishCabinetMode(hud.mode);
+    return () => publishCabinetMode("daily");
+  }, [hud.mode]);
   const [shareNote, setShareNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -112,7 +118,6 @@ export default function OneCutGame() {
     return {
       kicker: hud.mode === "daily" ? `Daily #${dailyIndex(dateKey)}` : "Practice set",
       title: "ONE CUT",
-      subtitle: hud.shareTitle,
       score: hud.totalLabel,
       detail: hud.shareBest || hud.bestLabel,
       visual: [hud.shareIcons],
@@ -199,7 +204,7 @@ export default function OneCutGame() {
             </p>
           ) : null}
         </div>
-        {hud.hint && hud.phase === "ready" ? (
+        {hud.hint && hud.phase === "ready" && !hud.dragging ? (
           <p className="absolute inset-x-3 bottom-3 z-10 text-center">
             <span className="hud-hint text-sm">{hud.hint}</span>
           </p>

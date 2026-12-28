@@ -113,5 +113,5 @@ test("scoring math stays 100 minus twice the distance from 50%", async () => {
   assert.match(hud.resultLabel, /% off 50\/50 · \d+ pts$/);
   assert.equal(hud.share.includes(`${hud.shareTitle}\n${hud.shareIcons}`), true);
   assert.equal(hud.share.endsWith(hud.shareUrl), true);
-  assert.equal(hud.share.includes("https://playdrop-seven.vercel.app/games/one-cut"), true);
+  assert.equal(hud.share.includes("https://playdrop.games/games/one-cut"), true);
 });

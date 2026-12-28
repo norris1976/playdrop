@@ -1,4 +1,4 @@
-import type { GameEntry } from "@/data/games";
+import { type GameEntry, utcTodayKey } from "@/data/games";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 
 const publisherId = `${SITE_URL}/#organization`;
@@ -25,17 +25,28 @@ export function websiteJsonLd() {
   };
 }
 
+export function publishedDate(releaseDate: string, today = utcTodayKey()): string {
+  return releaseDate <= today ? releaseDate : today;
+}
+
 export function breadcrumbJsonLd(crumbs: { name: string; path: string }[]) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
-    itemListElement: crumbs.map((crumb, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: crumb.name,
-      item: absoluteUrl(crumb.path),
-    })),
+    itemListElement: crumbs.map((crumb, index) => {
+      const url = absoluteUrl(crumb.path);
+      return {
+        "@type": "ListItem",
+        position: index + 1,
+        name: crumb.name,
+        item: url,
+      };
+    }),
   };
+}
+
+export function homeBreadcrumbJsonLd() {
+  return breadcrumbJsonLd([{ name: "Home", path: "/" }]);
 }
 
 export function gameBreadcrumbJsonLd(game: GameEntry) {
@@ -96,7 +107,7 @@ export function gameJsonLd(game: GameEntry) {
         operatingSystem: "Any",
         applicationCategory: "Game",
         inLanguage: "en",
-        datePublished: game.releaseDate,
+        datePublished: publishedDate(game.releaseDate),
         isAccessibleForFree: true,
         image: absoluteUrl(`/games/${game.slug}/opengraph-image`),
         offers,

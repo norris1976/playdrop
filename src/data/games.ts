@@ -86,7 +86,7 @@ export const games: GameEntry[] = [
     },
     status: "featured",
     playable: true,
-    updatedDate: "2026-12-21",
+    updatedDate: "2026-12-24",
     seoTitle: "SKIM — Daily stone-skipping browser game",
     seoDescription:
       "Skip stones across a dawn lake in SKIM, a free daily browser game from PLAYDROP. Drag anywhere, tap the splash, three stones on a UTC-seeded lake. No signup.",
@@ -221,7 +221,7 @@ export const games: GameEntry[] = [
     },
     status: "launch-unlocked",
     playable: true,
-    updatedDate: "2026-12-28",
+    updatedDate: "2026-12-24",
     seoTitle: "NIGHT SIGNAL — Daily lighthouse beam puzzle",
     seoDescription:
       "Rotate lighthouse beams to light every boat and miss every reef in NIGHT SIGNAL, a free daily harbour puzzle. Three UTC-seeded boards. Lowest moves wins.",

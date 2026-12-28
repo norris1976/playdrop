@@ -49,6 +49,7 @@ export type OneHud = {
   progress: string;
   name: string;
   hint: string;
+  dragging: boolean;
   west: string;
   east: string;
   accuracy: string;
@@ -96,6 +97,16 @@ export type OneModel = {
 
 const CONFETTI = ["#D95D39", "#E9B44C", "#2B594B", "#2E5A88", "#171A1D"];
 export const EAST_FILL = "#2EC4B6";
+export const WEST_FALLBACK = "#D95D39";
+
+/** Shape 2 of a daily set is often green; keep the two halves on different hues. */
+export function splitFills(shapeFill: string): { west: string; east: string } {
+  const fill = shapeFill.toUpperCase();
+  if (fill === "#2B594B") return { west: "#1F7A4D", east: "#FF5A36" };
+  if (fill === "#D95D39") return { west: "#D95D39", east: "#2E5A88" };
+  if (fill === "#2E5A88") return { west: "#2E5A88", east: "#FFD23F" };
+  return { west: shapeFill || WEST_FALLBACK, east: "#7B5CFF" };
+}
 export const GUIDE_CLEAN = "#3DDC97";
 export const GUIDE_OFF = "#FFD23F";
 const MIN_CUT = 24;
@@ -169,7 +180,8 @@ export function snapshot(model: OneModel): OneHud {
     phase: model.phase,
     progress: `Shape ${Math.min(model.shapes.length, model.index + 1)} of ${model.shapes.length}`,
     name: model.name,
-    hint: model.phase === "ready" ? "Drag one straight cut through the shape" : "",
+    hint: model.phase === "ready" && !model.dragStart ? "Drag one straight cut through the shape" : "",
+    dragging: !!model.dragStart,
     west: split ? `${split.westPct.toFixed(1)}%` : "",
     east: split ? `${split.eastPct.toFixed(1)}%` : "",
     accuracy: split ? `${split.accuracy.toFixed(1)}%` : "",
@@ -192,7 +204,7 @@ function refit(model: OneModel) {
   const shape = model.shapes[model.index];
   if (!shape || model.w < 2 || model.h < 2) return;
   model.name = shape.name;
-  model.fill = shape.fill;
+  model.fill = splitFills(shape.fill).west;
   const radius = Math.min(model.w, model.h) * 0.27;
   model.fitted = fitPoints(shape.points, model.w / 2, model.h * 0.44, radius);
 }
@@ -260,7 +272,8 @@ function applyCut(model: OneModel, a: Pt, b: Pt, animate: boolean) {
     targetRot: rot,
     fill,
   });
-  model.pieces = [make(result.west, -1, -0.06, model.fill), make(result.east, 1, 0.07, EAST_FILL)];
+  const fills = splitFills(model.shapes[model.index]?.fill ?? model.fill);
+  model.pieces = [make(result.west, -1, -0.06, fills.west), make(result.east, 1, 0.07, fills.east)];
   model.split = result;
   model.phase = model.phase === "summary" ? "summary" : "split";
   model.drag = null;
@@ -321,11 +334,13 @@ export function pointerDown(model: OneModel, sx: number, sy: number) {
   sfx.unlock();
   model.dragStart = { x: sx, y: sy };
   model.drag = { x: sx, y: sy };
+  model.hudDirty = true;
 }
 
 export function pointerMove(model: OneModel, sx: number, sy: number) {
   if (!model.dragStart || model.phase !== "ready") return;
   model.drag = { x: sx, y: sy };
+  model.hudDirty = true;
 }
 
 /** A cancelled pointer (system gesture, notification shade) must not spend the cut. */
@@ -525,8 +540,9 @@ export function draw(model: OneModel, ctx: CanvasRenderingContext2D, w: number, 
   ctx.translate(shakeX, 0);
   if (model.phase === "ready") {
     if (preview) {
-      drawPoly(ctx, preview.west, 0, 0, 0, model.fill);
-      drawPoly(ctx, preview.east, 0, 0, 0, EAST_FILL);
+      const fills = splitFills(model.shapes[model.index]?.fill ?? model.fill);
+      drawPoly(ctx, preview.west, 0, 0, 0, fills.west);
+      drawPoly(ctx, preview.east, 0, 0, 0, fills.east);
     } else {
       drawPoly(ctx, model.fitted, 0, 0, 0, model.fill);
     }

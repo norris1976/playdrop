@@ -8,6 +8,7 @@ import { ShareBar } from "@/components/share-bar";
 import { fitCanvas } from "@/lib/canvas";
 import { dailyIndex, utcDateKey } from "@/lib/daily";
 import { type PostcardSpec, canonicalPostcardHost } from "@/lib/postcard";
+import { publishCabinetMode } from "@/lib/cabinet-mode";
 import { readDailyProgress } from "@/lib/progress";
 import {
   type SugarHud,
@@ -32,6 +33,11 @@ export default function SugarlineGame() {
   if (!modelRef.current) modelRef.current = createSugar("daily");
   const model = modelRef.current;
   const [hud, setHud] = useState<SugarHud>(() => snapshot(model));
+
+  useEffect(() => {
+    publishCabinetMode(hud.mode);
+    return () => publishCabinetMode("daily");
+  }, [hud.mode]);
 
   useEffect(() => {
     let frame = 0;
@@ -82,7 +88,6 @@ export default function SugarlineGame() {
     return {
       kicker: hud.mode === "daily" ? `Daily #${dailyIndex(dateKey)}` : "Practice highway",
       title: "SUGARLINE",
-      subtitle: hud.rank,
       score: hud.totalLabel,
       detail: hud.comboBestLabel,
       visual: [hud.share.split("\n")[1] ?? "🏁"],
@@ -105,17 +110,18 @@ export default function SugarlineGame() {
         aria-label="SUGARLINE. Hold the left or right half of the screen to steer. Drift through the peppermint gates. Arrow keys and A D also steer."
         onContextMenu={(event) => event.preventDefault()}
         onPointerDown={(event) => {
-          pointerDown(model, event.currentTarget, event.clientX);
+          if (model.activePointer !== null && model.activePointer !== event.pointerId) return;
+          pointerDown(model, event.currentTarget, event.clientX, event.pointerId);
           event.currentTarget.setPointerCapture(event.pointerId);
           refresh();
         }}
-        onPointerMove={(event) => pointerMove(model, event.currentTarget, event.clientX)}
-        onPointerUp={() => {
-          pointerUp(model);
+        onPointerMove={(event) => pointerMove(model, event.currentTarget, event.clientX, event.pointerId)}
+        onPointerUp={(event) => {
+          pointerUp(model, event.pointerId);
           refresh();
         }}
-        onPointerCancel={() => {
-          pointerCancel(model);
+        onPointerCancel={(event) => {
+          pointerCancel(model, event.pointerId);
           refresh();
         }}
       />
