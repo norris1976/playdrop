@@ -114,6 +114,10 @@ test("playedToday tracks all daily slugs and stays backwards compatible with bes
   assert.deepEqual(readPlayedToday("2026-12-24"), ["skim"]);
 
   let progress = recordDailyCompletion("one-cut", "2026-12-24");
+  assert.deepEqual(JSON.parse(memory.localStorage.getItem("playdrop-played-2026-12-24") ?? "null"), [
+    "skim",
+    "one-cut",
+  ]);
   assert.deepEqual(progress.playedToday, ["skim", "one-cut"]);
   assert.deepEqual(progress.remainingSlugs, ["night-signal", "sugarline"]);
   assert.equal(progress.allDone, false);

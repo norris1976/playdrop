@@ -9,7 +9,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { SponsorSlot } from "@/components/sponsor-slot";
 import { games, getFeaturedGame } from "@/data/games";
-import { websiteJsonLd } from "@/lib/schema";
+import { homeBreadcrumbJsonLd, websiteJsonLd } from "@/lib/schema";
 
 export const revalidate = 3600;
 
@@ -18,6 +18,7 @@ export default function HomePage() {
   return (
     <>
       <JsonLd data={websiteJsonLd()} />
+      <JsonLd data={homeBreadcrumbJsonLd()} />
       <SiteHeader />
       <main>
         <HeroStage game={featured} />

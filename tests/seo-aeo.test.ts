@@ -3,7 +3,7 @@ import { test } from "node:test";
 import sitemap from "../src/app/sitemap";
 import { games, getFeaturedGame, getGame, utcTodayKey } from "../src/data/games";
 import { llmsTxt } from "../src/lib/llms";
-import { archiveBreadcrumbJsonLd, gameJsonLd } from "../src/lib/schema";
+import { archiveBreadcrumbJsonLd, gameJsonLd, homeBreadcrumbJsonLd, publishedDate } from "../src/lib/schema";
 
 function walk(value: unknown, visit: (node: unknown) => void) {
   visit(value);
@@ -60,6 +60,8 @@ test("sitemap lastmod dates are never in the future", () => {
   const sugar = games.find((game) => game.slug === "sugarline");
   assert.ok(sugar);
   assert.equal(sugar.releaseDate, "2026-12-25");
+  assert.equal(games.find((game) => game.slug === "skim")?.updatedDate, "2026-12-24");
+  assert.equal(games.find((game) => game.slug === "night-signal")?.updatedDate, "2026-12-24");
   assert.equal(sitemap().some((entry) => String(entry.url).endsWith("/games/sugarline")), true);
 });
 
@@ -90,7 +92,14 @@ test("BreadcrumbList JSON-LD is present on game and archive graphs", () => {
       }
     | undefined;
   assert.ok(video);
-  assert.equal(video.datePublished, skim.releaseDate);
+  assert.equal(video.datePublished, publishedDate(skim.releaseDate));
+  const night = getGame("night-signal");
+  assert.ok(night);
+  const nightLd = gameJsonLd(night) as { "@graph": Array<Record<string, unknown>> };
+  const nightVideo = nightLd["@graph"].find((node) => node["@type"] === "VideoGame") as { datePublished?: string };
+  assert.ok(nightVideo.datePublished);
+  assert.ok(nightVideo.datePublished <= utcTodayKey());
+  assert.equal(nightVideo.datePublished, publishedDate(night.releaseDate));
   assert.equal(video.isAccessibleForFree, true);
   assert.equal(typeof video.publisher?.["@id"], "string");
 
@@ -103,6 +112,12 @@ test("BreadcrumbList JSON-LD is present on game and archive graphs", () => {
   assert.equal(archive.itemListElement[1]?.name, "Archive");
   assert.equal(archive.itemListElement[1]?.position, 2);
   assert.match(archive.itemListElement[1]?.item ?? "", /\/archive$/);
+
+  const home = assertCleanJsonLd(homeBreadcrumbJsonLd()) as {
+    itemListElement: Array<{ name: string; item: string }>;
+  };
+  assert.equal(home.itemListElement[0]?.name, "Home");
+  assert.match(home.itemListElement[0]?.item ?? "", /\/$/);
 });
 
 test("featured game follows the latest UTC release date", () => {
