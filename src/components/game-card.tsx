@@ -22,6 +22,16 @@ function GenreIcon({ genre }: { genre: string }) {
       </svg>
     );
   }
+  if (kind.includes("racer") || kind.includes("arcade")) {
+    return (
+      <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+        <rect x="4" y="9" width="16" height="8" rx="2.5" fill="#FFD23F" stroke="#1B1530" strokeWidth="1.6" />
+        <circle cx="8" cy="17.5" r="1.8" fill="#1B1530" />
+        <circle cx="16" cy="17.5" r="1.8" fill="#1B1530" />
+        <rect x="8" y="10.5" width="8" height="3" rx="1" fill="#4CC9F0" />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
       <path d="M5 18 L12 7 L16 11" fill="#FFD166" stroke="#1B1530" strokeWidth="1.6" />
@@ -70,7 +80,11 @@ export function GameCard({ game }: { game: GameCardData }) {
   const sticker = stickerFor(effectiveStatus(game));
   const week = String(game.weekNumber).padStart(2, "0");
   const art =
-    game.slug === "night-signal" ? theme.sky : game.slug === "one-cut" ? theme.paper : theme.sunset;
+    game.slug === "night-signal" || game.slug === "sugarline"
+      ? theme.sky
+      : game.slug === "one-cut"
+        ? theme.paper
+        : theme.sunset;
   return (
     <Link
       href={`/games/${game.slug}`}

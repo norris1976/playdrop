@@ -222,10 +222,55 @@ function NightScene({ rich = false }: { rich?: boolean }) {
   );
 }
 
+function SugarScene({ rich = false }: { rich?: boolean }) {
+  const ref = useRef<SVGSVGElement>(null);
+  usePauseSvg(ref);
+  const width = rich ? 640 : 320;
+  const height = rich ? 400 : 180;
+  const s = rich ? 2 : 1;
+  return (
+    <svg
+      ref={ref}
+      viewBox={`0 0 ${width} ${height}`}
+      className="h-full w-full"
+      preserveAspectRatio="xMidYMid slice"
+      role="img"
+      aria-label="Candy highway: a gumdrop car drifting through peppermint gates"
+    >
+      <rect width={width} height={height} fill="#FF6BA8" />
+      <ellipse cx={70 * s} cy={28 * s} rx={36 * s} ry={12 * s} fill="#FFF3D6" opacity="0.7" />
+      <ellipse cx={250 * s} cy={22 * s} rx={42 * s} ry={14 * s} fill="#FFF3D6" opacity="0.55" />
+      <path
+        d={`M${118 * s} ${height} L${150 * s} ${78 * s} L${170 * s} ${78 * s} L${202 * s} ${height} Z`}
+        fill="#3A2A4A"
+      />
+      <path
+        d={`M${150 * s} ${78 * s} L${154 * s} ${78 * s} L${162 * s} ${height} L${158 * s} ${height} Z`}
+        fill="#FFD23F"
+      />
+      <path d={`M${118 * s} ${height} L${150 * s} ${78 * s}`} stroke="#FF8FB8" strokeWidth={4 * s} />
+      <path d={`M${202 * s} ${height} L${170 * s} ${78 * s}`} stroke="#FF8FB8" strokeWidth={4 * s} />
+      <g className="bob">
+        <rect x={148 * s} y={118 * s} width={28 * s} height={18 * s} rx={5 * s} fill="#FFD23F" stroke="#1B1530" strokeWidth={2 * s} />
+        <rect x={154 * s} y={122 * s} width={16 * s} height={6 * s} rx={2 * s} fill="#4CC9F0" />
+        <circle cx={154 * s} cy={138 * s} r={3.2 * s} fill="#1B1530" />
+        <circle cx={170 * s} cy={138 * s} r={3.2 * s} fill="#1B1530" />
+      </g>
+      <rect x={132 * s} y={92 * s} width={8 * s} height={16 * s} fill="#FF4D8D" stroke="#1B1530" strokeWidth={1.6 * s} />
+      <rect x={184 * s} y={92 * s} width={8 * s} height={16 * s} fill="#FF4D8D" stroke="#1B1530" strokeWidth={1.6 * s} />
+      <rect x={140 * s} y={90 * s} width={44 * s} height={6 * s} fill="#FFFDF6" stroke="#1B1530" strokeWidth={1.6 * s} />
+      <circle cx={96 * s} cy={150 * s} r={5 * s} fill="#3DDC97" stroke="#1B1530" strokeWidth={1.6 * s} />
+      <circle cx={230 * s} cy={142 * s} r={5 * s} fill="#FFD23F" stroke="#1B1530" strokeWidth={1.6 * s} />
+      <circle cx={248 * s} cy={158 * s} r={4 * s} fill="#7B5CFF" stroke="#1B1530" strokeWidth={1.6 * s} />
+    </svg>
+  );
+}
+
 export function GameThumb({ slug, rich = false }: { slug: string; rich?: boolean }) {
   if (slug === "skim") return <SkimScene rich={rich} />;
   if (slug === "one-cut") return <OneCutScene />;
   if (slug === "night-signal") return <NightScene rich={rich} />;
+  if (slug === "sugarline") return <SugarScene rich={rich} />;
   return (
     <svg viewBox="0 0 320 180" className="h-full w-full" aria-hidden="true">
       <rect width="320" height="180" fill="#FFF3D6" />

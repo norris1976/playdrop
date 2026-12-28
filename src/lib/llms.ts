@@ -29,7 +29,9 @@ ${faq}`;
 
 /** Plain-text site guide for answer engines. URLs follow `SITE_URL`. */
 export function llmsTxt(): string {
-  const launch = games.map((game) => gameSection(game)).join("\n\n");
+  const launchSlugs = new Set(["skim", "one-cut", "night-signal"]);
+  const launch = games.filter((game) => launchSlugs.has(game.slug)).map((game) => gameSection(game)).join("\n\n");
+  const weekly = games.filter((game) => !launchSlugs.has(game.slug)).map((game) => gameSection(game)).join("\n\n");
   return `# PLAYDROP
 
 > One new tiny browser game every week. Free in the browser. No download. No signup.
@@ -46,6 +48,10 @@ Archive: ${SITE_URL}/archive
 All three Launch Collection games are playable now.
 
 ${launch}
+
+## Weekly drops
+
+${weekly || "The next Friday drop is not listed yet."}
 
 ## Weekly format
 

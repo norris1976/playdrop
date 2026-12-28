@@ -21,6 +21,7 @@ export type PostcardSpec = {
   streak: number;
   url?: string;
   filename: string;
+  badge?: string;
 };
 
 export type PostcardShareResult = "shared" | "saved" | "copied" | "cancelled" | "failed";
@@ -141,7 +142,7 @@ export function drawPostcard(ctx: CanvasRenderingContext2D, spec: PostcardSpec) 
 
   const streakText = spec.streak > 0 ? `🔥 ${spec.streak === 1 ? "1-day streak" : `${spec.streak}-day streak`}` : "Daily drop";
   drawPill(ctx, streakText, 88, Math.min(cursorY, 1088), TANGERINE, "left");
-  drawPill(ctx, "Launch Collection", POSTCARD_WIDTH - 88, Math.min(cursorY, 1088), MINT, "right");
+  drawPill(ctx, spec.badge ?? "Launch Collection", POSTCARD_WIDTH - 88, Math.min(cursorY, 1088), MINT, "right");
 
   ctx.fillStyle = INK;
   ctx.textAlign = "left";

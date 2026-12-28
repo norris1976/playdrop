@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { noteDailyPlay, readDailyProgress } from "@/lib/progress";
+import { DAILY_SLUGS, noteDailyPlay, readDailyProgress } from "@/lib/progress";
 
 export function LineupStatus() {
   const [played, setPlayed] = useState<number | null>(null);
-  const [total, setTotal] = useState(3);
+  const [total, setTotal] = useState(DAILY_SLUGS.length);
   const [streak, setStreak] = useState(0);
 
   useEffect(() => {
@@ -13,7 +13,7 @@ export function LineupStatus() {
     if (progress.playedToday.length > 0) noteDailyPlay();
     const next = readDailyProgress();
     setPlayed(next.playedToday.length);
-    setTotal(3);
+    setTotal(DAILY_SLUGS.length);
     setStreak(next.streak);
   }, []);
 

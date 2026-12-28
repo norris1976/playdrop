@@ -57,6 +57,10 @@ test("sitemap lastmod dates are never in the future", () => {
   const night = games.find((game) => game.slug === "night-signal");
   assert.ok(night);
   assert.equal(night.releaseDate, "2027-01-01");
+  const sugar = games.find((game) => game.slug === "sugarline");
+  assert.ok(sugar);
+  assert.equal(sugar.releaseDate, "2026-12-25");
+  assert.equal(sitemap().some((entry) => String(entry.url).endsWith("/games/sugarline")), true);
 });
 
 test("BreadcrumbList JSON-LD is present on game and archive graphs", () => {
@@ -103,6 +107,15 @@ test("BreadcrumbList JSON-LD is present on game and archive graphs", () => {
 
 test("featured game follows the latest UTC release date", () => {
   assert.equal(getFeaturedGame("2026-12-24").slug, "skim");
-  assert.equal(getFeaturedGame("2026-12-25").slug, "one-cut");
-  assert.equal(getFeaturedGame("2027-01-01").slug, "night-signal");
+  assert.equal(getFeaturedGame("2026-12-25").slug, "sugarline");
+  assert.equal(getFeaturedGame("2026-12-28").slug, "sugarline");
+  assert.equal(getFeaturedGame("2027-01-01").slug, "sugarline");
+});
+
+test("llms.txt lists SUGARLINE how-to-play and FAQ", () => {
+  const text = llmsTxt();
+  assert.equal(text.includes("SUGARLINE"), true);
+  assert.equal(text.includes("/games/sugarline"), true);
+  assert.equal(text.includes("How do I drift in SUGARLINE?"), true);
+  assert.equal(text.includes("Hold the left half"), true);
 });
