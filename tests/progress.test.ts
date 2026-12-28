@@ -106,32 +106,37 @@ test("a missed day resets the streak to 1", async () => {
   assert.equal(readStreak("2026-12-25"), 1);
 });
 
-test("playedToday tracks all 3 daily slugs and stays backwards compatible with bests", async () => {
+test("playedToday tracks all daily slugs and stays backwards compatible with bests", async () => {
   const memory = installMemoryStorage();
-  const { readDailyProgress, recordDailyCompletion, readPlayedToday } = await loadProgress();
+  const { readDailyProgress, recordDailyCompletion, readPlayedToday, DAILY_SLUGS } = await loadProgress();
 
   memory.localStorage.setItem("playdrop-skim-2026-12-24", "4200");
   assert.deepEqual(readPlayedToday("2026-12-24"), ["skim"]);
 
   let progress = recordDailyCompletion("one-cut", "2026-12-24");
   assert.deepEqual(progress.playedToday, ["skim", "one-cut"]);
-  assert.deepEqual(progress.remainingSlugs, ["night-signal"]);
+  assert.deepEqual(progress.remainingSlugs, ["night-signal", "sugarline"]);
   assert.equal(progress.allDone, false);
   assert.equal(progress.streak, 1);
 
   progress = recordDailyCompletion("night-signal", "2026-12-24");
   assert.deepEqual(progress.playedToday, ["skim", "one-cut", "night-signal"]);
+  assert.deepEqual(progress.remainingSlugs, ["sugarline"]);
+  assert.equal(progress.allDone, false);
+
+  progress = recordDailyCompletion("sugarline", "2026-12-24");
+  assert.deepEqual(progress.playedToday, ["skim", "one-cut", "night-signal", "sugarline"]);
   assert.deepEqual(progress.remainingSlugs, []);
   assert.equal(progress.allDone, true);
 
   progress = recordDailyCompletion("skim", "2026-12-24");
-  assert.deepEqual(progress.playedToday, ["skim", "one-cut", "night-signal"]);
-  assert.equal(readDailyProgress("2026-12-24").playedToday.length, 3);
+  assert.deepEqual(progress.playedToday, ["skim", "one-cut", "night-signal", "sugarline"]);
+  assert.equal(readDailyProgress("2026-12-24").playedToday.length, DAILY_SLUGS.length);
 });
 
-test("Play next routes to an unplayed game, then archive when all 3 are done", async () => {
+test("Play next routes to an unplayed game, then archive when every daily is done", async () => {
   installMemoryStorage();
-  const { playNextTarget, nextUnplayedSlug } = await loadProgress();
+  const { playNextTarget, nextUnplayedSlug, DAILY_SLUGS } = await loadProgress();
 
   assert.equal(nextUnplayedSlug([], "one-cut"), "skim");
   assert.deepEqual(playNextTarget([], "one-cut"), {
@@ -157,10 +162,18 @@ test("Play next routes to an unplayed game, then archive when all 3 are done", a
     href: "/games/night-signal",
   });
 
-  assert.equal(nextUnplayedSlug(["skim", "one-cut", "night-signal"], "night-signal"), null);
+  assert.equal(nextUnplayedSlug(["skim", "one-cut", "night-signal"], "night-signal"), "sugarline");
   assert.deepEqual(playNextTarget(["skim", "one-cut", "night-signal"], "night-signal"), {
+    kind: "game",
+    slug: "sugarline",
+    title: "SUGARLINE",
+    href: "/games/sugarline",
+  });
+
+  assert.equal(nextUnplayedSlug(["skim", "one-cut", "night-signal", "sugarline"], "sugarline"), null);
+  assert.deepEqual(playNextTarget(["skim", "one-cut", "night-signal", "sugarline"], "sugarline"), {
     kind: "done",
     href: "/archive",
-    label: "All 3 done today",
+    label: `All ${DAILY_SLUGS.length} done today`,
   });
 });

@@ -4,9 +4,13 @@ One new tiny browser game every week. Free in the browser. No download. No signu
 
 The launch collection is playable now:
 
-- [SKIM](/games/skim) — daily stone-skipping. Game of the Week.
+- [SKIM](/games/skim) — daily stone-skipping.
 - [ONE CUT](/games/one-cut) — one swipe to split a shape in half.
 - [NIGHT SIGNAL](/games/night-signal) — rotate lighthouse beams, light the boats, miss the reefs.
+
+Game of the Week:
+
+- [SUGARLINE](/games/sugarline) — hold left or right and drift a candy highway.
 
 ## Develop
 

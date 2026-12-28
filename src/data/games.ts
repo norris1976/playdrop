@@ -221,7 +221,7 @@ export const games: GameEntry[] = [
     },
     status: "launch-unlocked",
     playable: true,
-    updatedDate: "2026-12-21",
+    updatedDate: "2026-12-28",
     seoTitle: "NIGHT SIGNAL — Daily lighthouse beam puzzle",
     seoDescription:
       "Rotate lighthouse beams to light every boat and miss every reef in NIGHT SIGNAL, a free daily harbour puzzle. Three UTC-seeded boards. Lowest moves wins.",
@@ -271,13 +271,82 @@ export const games: GameEntry[] = [
       },
     ],
   },
+  {
+    slug: "sugarline",
+    title: "SUGARLINE",
+    tagline: "Hold left or right. Drift the candy highway.",
+    weekNumber: 4,
+    releaseDate: "2026-12-25",
+    genre: "Arcade racer",
+    accentColor: "#FF4D8D",
+    theme: {
+      sunset: "#FF8FB8",
+      paper: "#FFF1F6",
+      accent: "#FFD23F",
+      shape: "#FF4D8D",
+      piece: "#3DDC97",
+      sky: "#FF6BA8",
+    },
+    status: "featured",
+    playable: true,
+    updatedDate: "2026-12-28",
+    seoTitle: "SUGARLINE — Daily one-thumb candy highway racer",
+    seoDescription:
+      "Hold left or right and drift a candy highway in SUGARLINE, a free daily browser racer from PLAYDROP. UTC-seeded course, near-misses, gates, and a 75-second run. No signup.",
+    howToPlay: [
+      "The gumdrop car accelerates on its own. Hold the left half of the screen to steer left, or the right half to steer right. Dragging across the road also steers.",
+      "Hold a turn at speed to drift. Drift smoke and a slide mean the car is sideways. Pass through a peppermint gate while drifting for a bigger gate bonus and a combo climb.",
+      "Scoop sprinkles, hit lemon boost chevrons, and skim past traffic for a near-miss. A bump into a cone, licorice log, or candy car breaks the combo and slows you down.",
+      "The daily highway is a fixed-length course of about 75 seconds. The results card stays up until you tap Replay, Share, or Play next.",
+    ],
+    dailyRules: [
+      "The road bends, gates, traffic, and pickups are seeded from the UTC date. Everyone drives the same highway until 00:00 UTC.",
+      "A daily run is one trip from the start banner to the finish line. Distance, sprinkles, drift gates, boosts, and near-misses all score.",
+      "A combo starts at ×1 and climbs to ×8 on gates, boosts, and near-misses. A bump or a long slide off the candy verge returns the combo to ×1.",
+      "You can replay the same daily highway. This device remembers your best finished run. Practice deals a new highway and never overwrites the daily best.",
+      "Ranks run from Curb Candy up to Myth of the Mile at 7,000 points.",
+    ],
+    controls: [
+      { label: "Hold left / right", detail: "Hold the left half of the canvas to steer left, or the right half to steer right. Release to straighten." },
+      { label: "Drag", detail: "Drag across the road to lean the car. The farther from centre, the harder the steer." },
+      { label: "Arrow keys", detail: "Left and right arrows, or A and D, steer the same way as a thumb hold." },
+      { label: "Help", detail: "The Help button on the highway shows the first-run steer hint again. The ? button opens the full rules." },
+    ],
+    faq: [
+      {
+        question: "Is SUGARLINE free to play?",
+        answer:
+          "Yes. SUGARLINE is free in the browser with no download and no account. It is the PLAYDROP Game of the Week, and the Launch Collection stays unlocked beside it.",
+      },
+      {
+        question: "How does the daily highway work?",
+        answer:
+          "Each UTC day builds one candy highway from a fixed seed: the same bends, peppermint gates, traffic, cones, logs, boosts, and sprinkles for everyone until the next UTC midnight. A run lasts about 75 seconds.",
+      },
+      {
+        question: "How do I drift in SUGARLINE?",
+        answer:
+          "Hold left or right while the car is at speed. The car slides, smoke kicks off the tyres, and a peppermint gate taken during that slide scores a drift gate and raises the combo.",
+      },
+      {
+        question: "What is a near-miss?",
+        answer:
+          "A near-miss is passing close beside a candy car, cone, or licorice log without hitting it. The callout adds points and climbs the combo. A bump breaks the combo and slows the car.",
+      },
+      {
+        question: "What is the postcard?",
+        answer:
+          "At the end of a run you can download a 1080×1350 PNG postcard with your rank and a spoiler-free glyph line, and copy that line to share.",
+      },
+    ],
+  },
 ];
 
 export const lockedDropExample: GameCardData = {
   slug: "future-drop",
   title: "FUTURE DROP",
   tagline: "After its week, a game stays listed and the canvas locks.",
-  weekNumber: 4,
+  weekNumber: 5,
   releaseDate: "2027-01-08",
   genre: "Archive",
   accentColor: "#8C7A64",
@@ -301,13 +370,13 @@ export function utcTodayKey(now = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
-/** Latest game whose `releaseDate` is on or before `today` (UTC). */
+/** Latest released drop. Week number wins so a Launch Collection date cannot steal Game of the Week. */
 export function getLatestReleasedGame(today = utcTodayKey()): GameEntry {
   const released = games.filter((game) => game.releaseDate <= today);
   if (released.length === 0) return games[0];
   return released.reduce((latest, game) => {
-    if (game.releaseDate > latest.releaseDate) return game;
-    if (game.releaseDate === latest.releaseDate && game.weekNumber > latest.weekNumber) return game;
+    if (game.weekNumber > latest.weekNumber) return game;
+    if (game.weekNumber === latest.weekNumber && game.releaseDate > latest.releaseDate) return game;
     return latest;
   });
 }
@@ -389,6 +458,7 @@ export function stageColor(game: Pick<GameCardData, "slug" | "accentColor" | "th
   if (game.slug === "night-signal") return theme.sky;
   if (game.slug === "one-cut") return theme.paper;
   if (game.slug === "skim") return theme.sunset;
+  if (game.slug === "sugarline") return theme.sky;
   return theme.paper;
 }
 

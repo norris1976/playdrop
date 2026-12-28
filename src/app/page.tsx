@@ -28,7 +28,7 @@ export default function HomePage() {
             </h2>
             <LineupStatus />
           </div>
-          <div className="grid gap-8 md:grid-cols-3">
+          <div className="grid gap-8 md:grid-cols-2 xl:grid-cols-4">
             {games.map((game) => (
               <GameCard key={game.slug} game={game} />
             ))}
@@ -54,7 +54,12 @@ export default function HomePage() {
             <Link href="/games/night-signal" className="underline decoration-ink/30 underline-offset-4">
               NIGHT SIGNAL
             </Link>{" "}
-            is a lighthouse beam puzzle. No download and no signup are required.
+            is a lighthouse beam puzzle.{" "}
+            <Link href="/games/sugarline" className="underline decoration-ink/30 underline-offset-4">
+              SUGARLINE
+            </Link>{" "}
+            is the current Game of the Week: hold left or right and drift a candy highway. No download and no signup
+            are required.
           </p>
         </section>
         <section className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-2">

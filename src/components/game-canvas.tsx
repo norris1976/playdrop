@@ -25,10 +25,16 @@ const NightSignalGame = dynamic(() => import("@/games/night-signal/NightSignalGa
   loading: () => <GameLoading label="Lighting the chart" />,
 });
 
+const SugarlineGame = dynamic(() => import("@/games/sugarline/SugarlineGame"), {
+  ssr: false,
+  loading: () => <GameLoading label="Lining the highway" />,
+});
+
 const views = {
   skim: SkimGame,
   "one-cut": OneCutGame,
   "night-signal": NightSignalGame,
+  sugarline: SugarlineGame,
 } as const;
 
 export function GameCanvas({ slug }: { slug: string }) {

@@ -228,6 +228,54 @@ class Sfx {
     tone(ctx, 110, 0.45, "sawtooth", 0.03, 70);
     noise(ctx, 0.3, 0.02, 180);
   }
+
+  coin() {
+    if (this.blocked()) return;
+    const ctx = this.context();
+    if (!ctx) return;
+    tone(ctx, 880, 0.08, "triangle", 0.04);
+    tone(ctx, 1320, 0.1, "sine", 0.025);
+  }
+
+  gate() {
+    if (this.blocked()) return;
+    const ctx = this.context();
+    if (!ctx) return;
+    tone(ctx, 523, 0.1, "square", 0.03);
+    tone(ctx, 784, 0.14, "triangle", 0.03);
+  }
+
+  boost() {
+    if (this.blocked()) return;
+    const ctx = this.context();
+    if (!ctx) return;
+    noise(ctx, 0.16, 0.05, 1600);
+    tone(ctx, 240, 0.18, "sawtooth", 0.03, 720);
+  }
+
+  nearMiss() {
+    if (this.blocked()) return;
+    const ctx = this.context();
+    if (!ctx) return;
+    tone(ctx, 980, 0.09, "sine", 0.035, 1480);
+  }
+
+  bump() {
+    if (this.blocked()) return;
+    const ctx = this.context();
+    if (!ctx) return;
+    tone(ctx, 140, 0.18, "square", 0.04, 70);
+    noise(ctx, 0.14, 0.05, 320);
+  }
+
+  finish() {
+    if (this.blocked()) return;
+    const ctx = this.context();
+    if (!ctx) return;
+    tone(ctx, 523, 0.12, "triangle", 0.04);
+    tone(ctx, 659, 0.14, "triangle", 0.035);
+    tone(ctx, 784, 0.2, "sine", 0.03);
+  }
 }
 
 export const sfx = new Sfx();

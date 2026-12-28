@@ -7,10 +7,11 @@ export function renderOg(options: {
   title: string;
   subtitle: string;
   accent: string;
-  theme?: "paper" | "night";
+  theme?: "paper" | "night" | "candy";
 }) {
   const night = options.theme === "night";
-  const paper = night ? "#0B1724" : "#FBF8F3";
+  const candy = options.theme === "candy";
+  const paper = night ? "#0B1724" : candy ? "#FF8FB8" : "#FBF8F3";
   const ink = night ? "#EDE6D6" : "#171A1D";
   return new ImageResponse(
     (

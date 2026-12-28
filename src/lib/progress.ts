@@ -7,15 +7,17 @@ const DAILY_PREFIX: Record<string, string> = {
   skim: "playdrop-skim",
   "one-cut": "playdrop-one-cut",
   "night-signal": "playdrop-signal",
+  sugarline: "playdrop-sugarline",
 };
 
-export const DAILY_SLUGS = ["skim", "one-cut", "night-signal"] as const;
+export const DAILY_SLUGS = ["skim", "one-cut", "night-signal", "sugarline"] as const;
 export type DailySlug = (typeof DAILY_SLUGS)[number];
 
 export const DAILY_TITLES: Record<DailySlug, string> = {
   skim: "SKIM",
   "one-cut": "ONE CUT",
   "night-signal": "NIGHT SIGNAL",
+  sugarline: "SUGARLINE",
 };
 
 export const STREAK_KEY = "playdrop-streak";
@@ -32,7 +34,7 @@ export type DailyProgress = {
 
 export type PlayNextTarget =
   | { kind: "game"; slug: DailySlug; title: string; href: string }
-  | { kind: "done"; href: "/archive"; label: "All 3 done today" };
+  | { kind: "done"; href: "/archive"; label: string };
 
 export function isDailySlug(value: string): value is DailySlug {
   return (DAILY_SLUGS as readonly string[]).includes(value);
@@ -153,7 +155,7 @@ export function nextUnplayedSlug(playedToday: readonly DailySlug[], current?: Da
 
 export function playNextTarget(playedToday: readonly DailySlug[], current?: DailySlug): PlayNextTarget {
   const slug = nextUnplayedSlug(playedToday, current);
-  if (!slug) return { kind: "done", href: "/archive", label: "All 3 done today" };
+  if (!slug) return { kind: "done", href: "/archive", label: `All ${DAILY_SLUGS.length} done today` };
   return { kind: "game", slug, title: DAILY_TITLES[slug], href: `/games/${slug}` };
 }
 

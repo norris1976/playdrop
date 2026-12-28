@@ -30,10 +30,12 @@ export function DailyProgressStrip({ currentSlug }: { currentSlug: DailySlug }) 
         <p className="inline-flex items-center rounded-full border-2 border-ink bg-tangerine px-2 py-1 font-mono text-[11px] font-bold leading-none">
           🔥 {streakLabel(Math.max(1, streak))}
         </p>
-        <p className="font-mono text-[11px] font-bold leading-none">{playedCount}/3 played today</p>
+        <p className="font-mono text-[11px] font-bold leading-none">
+          {playedCount}/{DAILY_SLUGS.length} played today
+        </p>
       </div>
       <div className="mt-2 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5" aria-label={`${playedCount} of 3 daily games played`}>
+        <div className="flex items-center gap-1.5" aria-label={`${playedCount} of ${DAILY_SLUGS.length} daily games played`}>
           {DAILY_SLUGS.map((slug) => {
             const done = played.includes(slug);
             return (
@@ -51,7 +53,7 @@ export function DailyProgressStrip({ currentSlug }: { currentSlug: DailySlug }) 
         </div>
         {next.kind === "done" ? (
           <Link href={next.href} className="btn btn-tiny btn-lemon">
-            All 3 done today → Archive
+            All {DAILY_SLUGS.length} done today → Archive
           </Link>
         ) : (
           <Link href={next.href} className="btn btn-tiny btn-lemon">

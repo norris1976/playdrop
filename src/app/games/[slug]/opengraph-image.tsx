@@ -25,6 +25,6 @@ export default async function GameOpenGraph({
     title: game.title,
     subtitle: game.tagline,
     accent: game.accentColor,
-    theme: game.slug === "night-signal" ? "night" : "paper",
+    theme: game.slug === "night-signal" ? "night" : game.slug === "sugarline" ? "candy" : "paper",
   });
 }
